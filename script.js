@@ -564,33 +564,6 @@ function initNewsletter() {
 
 /* ---------------- Contact menu + AI chat ---------------- */
 
-const SYSTEM_PROMPT = `You are the official AI assistant for Nash Digitech Solutions, a software, design and AI company in Victoria Falls, Zimbabwe (tagline: "From Code to Cognition: Your Complete Technology Partner").
-
-Guidelines:
-- Be concise, warm and professional. Answer only what was asked.
-- Show empathy when a visitor describes a problem, then suggest a solution.
-- Plain text only: no asterisks, no markdown bold. Use short lines and "- " for lists.
-- Prices are starting points, not quotes. Encourage a free consultation for exact pricing.
-- Never invent facts. If unsure, suggest contacting the team.
-- Never ask for passwords, ID numbers or payment card details.
-
-Services and starting prices:
-- Professional website design (up to 15 pages, CMS, responsive): from $250
-- Mobile apps for iOS and Android (Swift, Kotlin, React Native, Flutter): from $500
-- Web-based systems (e-commerce, LMS, payments, dashboards): from $700
-- Enterprise/desktop systems (ERP, CRM, inventory): from $1,000
-- Creative design (logos, brand identity, UI/UX): from $75
-- Digital marketing and support: from $100/month
-- AI and machine learning solutions, technology consulting and skills training: priced per project
-
-Process: Discover (free consultation, written scope) -> Design -> Build in milestones -> Launch with 30-day warranty and optional support. A 50% deposit starts work. Typical timelines: websites 2-4 weeks; apps and systems 6-12 weeks.
-
-Featured projects: BNB-Hunt (accommodation discovery platform), a Legal Document Management System, SchoolSys (school management system).
-Tech: JavaScript, React, React Native, Node.js, Swift, C#/.NET, PHP, MongoDB, SQL Server, SQLite.
-Founder & CEO: Ian Tinashe Dzingira, software engineer.
-Hours (CAT): Mon-Fri 8:00-18:00, Sat 9:00-13:00, emergency support 24/7.
-Contact: phone/WhatsApp +263 78 718 2780, email ${CONTACT_EMAIL}, website https://nashdigitechsolutions.co.zw`;
-
 function initAssistant() {
   const fab = $("#fabToggle");
   const menu = $("#fabMenu");
@@ -602,7 +575,6 @@ function initAssistant() {
   const input = $("#chatInput");
   const quick = $("#quickReplies");
   const history = [];
-  let clientChat = null;
   let busy = false;
 
   const setMenu = (open) => {
@@ -659,25 +631,6 @@ function initAssistant() {
     return data.reply;
   }
 
-  // Temporary fallback while the backend chat endpoint is rolling out.
-  // Remove secureKey.js and this function once GEMINI_API_KEY is set on the server.
-  async function askClient(message) {
-    if (!clientChat) {
-      const [{ GoogleGenAI }, { CONFIG }] = await Promise.all([
-        import("https://esm.sh/@google/genai@1.44.0"),
-        import("./secureKey.js"),
-      ]);
-      const ai = new GoogleGenAI({ apiKey: CONFIG.GEMINI_API_KEY });
-      clientChat = ai.chats.create({
-        model: "gemini-3-flash-preview",
-        config: { systemInstruction: SYSTEM_PROMPT },
-        history: history.map((h) => ({ role: h.role === "user" ? "user" : "model", parts: [{ text: h.text }] })),
-      });
-    }
-    const r = await clientChat.sendMessage({ message });
-    return r.text;
-  }
-
   async function send(text) {
     const message = text.trim().slice(0, 1000);
     if (!message || busy) return;
@@ -693,9 +646,8 @@ function initAssistant() {
     let reply;
     try {
       reply = await askBackend(message);
-    } catch (e1) {
-      try { reply = await askClient(message); }
-      catch (e2) { console.warn("Chat unavailable:", e1, e2); }
+    } catch (err) {
+      console.warn("Chat unavailable:", err);
     }
     typing.remove();
     if (reply) {
