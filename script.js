@@ -1,12 +1,12 @@
 /* ==========================================================================
-   Nash Digitech Solutions — site script (no dependencies)
+   Nash Digitech Solutions: site script (no dependencies)
    ========================================================================== */
 
 const API_BASE_URL = "https://api.nashdigitechsolutions.co.zw/api";
 const WHATSAPP_NUMBER = "263787182780";
 const CONTACT_EMAIL = "nashdigitechsolutions@gmail.com";
 
-/* Estimator pricing — edit these to change what visitors see. */
+/* Estimator pricing: edit these to change what visitors see. */
 const ESTIMATOR = {
   types: [
     { id: "website-design", label: "Website", icon: "fa-laptop-code", base: 250, note: "Business site" },
@@ -208,6 +208,11 @@ function initServiceFilter() {
     }),
   );
 
+  // Arriving from a service page (/?service=...#contact) pre-selects that service.
+  const pre = new URLSearchParams(location.search).get("service");
+  const sel0 = $("#service");
+  if (pre && sel0 && [...sel0.options].some((o) => o.value === pre)) sel0.value = pre;
+
   // "Enquire" buttons pre-select the service in the contact form.
   $$("[data-service]").forEach((a) =>
     a.addEventListener("click", () => {
@@ -300,7 +305,7 @@ function initOpenStatus() {
     out.innerHTML = "";
     out.append(
       el("span", { text: open ? "● Open now" : "● Closed now", class: open ? "status-open" : "status-closed" }),
-      open ? " — we typically reply within a few hours." : " — leave a message and we'll reply next business day.",
+      open ? ". We typically reply within a few hours." : ". Leave a message and we'll reply next business day.",
     );
   } catch { /* Intl not available */ }
 }
@@ -524,7 +529,7 @@ function initContactForm() {
         class: "btn btn-ghost btn-sm",
         href: `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Project enquiry from " + data.name)}&body=${encodeURIComponent(waText)}`,
       }, "Send by email");
-      say("We couldn't send your message right now. Your details are still in the form — please try again, or reach us directly:", "error", [el("br"), waBtn(), " ", mail]);
+      say("We couldn't send your message right now. Your details are still in the form. Please try again, or reach us directly:", "error", [el("br"), waBtn(), " ", mail]);
     } finally {
       btn.disabled = false;
       btn.innerHTML = original;
@@ -553,9 +558,40 @@ function initNewsletter() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) throw new Error(data.message);
       form.reset();
-      say(data.message || "You're subscribed — thank you!", "success");
+      say(data.message || "You're subscribed. Thank you!", "success");
     } catch {
       say("Subscription failed. Please try again shortly.", "error");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+function initUnsubscribe() {
+  const form = $("#unsubscribeForm");
+  if (!form) return;
+  const msg = $("#unsubscribeMessage");
+  const email = $("#unsubEmail");
+  const pre = new URLSearchParams(location.search).get("email");
+  if (pre) email.value = pre;
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const say = (t, type) => { msg.textContent = t; msg.className = `form-status show ${type}`; };
+    if (!isValidEmail(email.value.trim())) return say("Please enter a valid email address.", "error");
+    const btn = form.querySelector("button");
+    btn.disabled = true;
+    try {
+      const res = await fetchWithTimeout(`${API_BASE_URL}/newsletter/unsubscribe`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.value.trim() }),
+      }, 25000);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) throw new Error(data.message);
+      form.reset();
+      say("Done. If that address was subscribed, it has been removed and you won't receive further newsletters.", "success");
+    } catch {
+      say("We couldn't process that right now. Please try again, or email us and we'll remove you manually.", "error");
     } finally {
       btn.disabled = false;
     }
@@ -617,7 +653,12 @@ function initAssistant() {
   $("#openChat").addEventListener("click", openChat);
   $("#chatClose").addEventListener("click", closeChat);
 
-  const clean = (t) => String(t || "").replace(/\*\*/g, "").replace(/^\s*\*\s+/gm, "- ").trim();
+  const clean = (t) =>
+    String(t || "")
+      .replace(/\*\*/g, "")
+      .replace(/^\s*\*\s+/gm, "- ")
+      .replace(/\s*—\s*/g, ", ") // no em dashes
+      .trim();
 
   async function askBackend(message) {
     const res = await fetchWithTimeout(`${API_BASE_URL}/chat`, {
@@ -681,6 +722,7 @@ function boot() {
   initReviewDialog();
   initContactForm();
   initNewsletter();
+  initUnsubscribe();
   initAssistant();
   loadTestimonials();
 }

@@ -219,7 +219,7 @@ app.post("/api/newsletter/subscribe", writeLimiter, requireDb, async (req, res) 
   if (!isEmail(email)) return bad(res, "Please provide a valid email address.");
   try {
     await Newsletter.updateOne({ email }, { $set: { active: true }, $setOnInsert: { subscribedAt: new Date() } }, { upsert: true });
-    res.status(201).json({ success: true, message: "You're subscribed — thank you!" });
+    res.status(201).json({ success: true, message: "You're subscribed. Thank you!" });
   } catch (err) {
     console.error("Newsletter:", err.message);
     bad(res, "Could not subscribe right now.", 500);
@@ -241,6 +241,8 @@ Guidelines:
 - Be concise, warm and professional. Answer only what was asked.
 - Show empathy when a visitor describes a problem, then suggest a solution.
 - Plain text only: no asterisks, no markdown bold. Use short lines and "- " for lists.
+- Never use em dashes. Use commas, colons or full stops instead.
+- Always refer to the company as "Nash Digitech Solutions".
 - Prices are starting points, not quotes. Encourage a free consultation for exact pricing.
 - Never invent facts. If unsure, suggest contacting the team.
 - Never ask for passwords, ID numbers or payment card details.
@@ -375,8 +377,8 @@ async function start() {
   } catch (err) {
     console.error("❌ MongoDB connection error:", err.message);
   }
-  if (!ADMIN_KEY) console.warn("⚠️ ADMIN_KEY not set — admin API disabled");
-  if (!genai) console.warn("⚠️ GEMINI_API_KEY not set — /api/chat disabled");
+  if (!ADMIN_KEY) console.warn("⚠️ ADMIN_KEY not set: admin API disabled");
+  if (!genai) console.warn("⚠️ GEMINI_API_KEY not set: /api/chat disabled");
   app.listen(PORT, "0.0.0.0", () => console.log(`🚀 Server running on port ${PORT}`));
 }
 
