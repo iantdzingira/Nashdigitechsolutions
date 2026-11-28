@@ -5,15 +5,21 @@ const mongoose = require("mongoose");
 const rateLimit = require("express-rate-limit");
 const helmet = require("helmet");
 const { GoogleGenAI } = require("@google/genai");
+const nodemailer = require("nodemailer");
 require("dotenv").config();
 
 /*
- * Required environment variables (set them in the Render dashboard):
+ * Environment variables (set in /opt/nash/deploy/hetzner/.env on the server):
  *   MONGODB_URI     MongoDB connection string
  *   ADMIN_KEY       Long random secret used by admin.html (admin API is disabled without it)
  *   GEMINI_API_KEY  Google Gemini key for the website chat assistant (/api/chat)
  * Optional:
  *   GEMINI_MODEL    defaults to gemini-3-flash-preview
+ *   SMTP_HOST       e.g. smtp.zoho.com   (email notifications are off unless SMTP_USER + SMTP_PASS are set)
+ *   SMTP_PORT       465 (SSL, default) or 587 (STARTTLS)
+ *   SMTP_USER       the Zoho mailbox that sends notifications
+ *   SMTP_PASS       Zoho app-specific password for that mailbox
+ *   NOTIFY_TO       where notifications go (defaults to SMTP_USER; comma-separate several)
  */
 
 const app = express();
@@ -21,7 +27,7 @@ const PORT = process.env.PORT || 3000;
 const ADMIN_KEY = process.env.ADMIN_KEY || "";
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3-flash-preview";
 
-app.set("trust proxy", 1); // Render sits behind a proxy; needed for correct rate limiting
+app.set("trust proxy", 1); // behind the Caddy reverse proxy; needed for correct client IPs and rate limiting
 app.use(helmet());
 app.use(
   cors({
@@ -161,6 +167,120 @@ app.get("/api/testimonials/stats", requireDb, async (req, res) => {
   }
 });
 
+// ---------- Email notifications (Zoho SMTP) ----------
+const SMTP_USER = process.env.SMTP_USER || "";
+const NOTIFY_TO = process.env.NOTIFY_TO || SMTP_USER;
+const SMTP_PORT = Number(process.env.SMTP_PORT || 465);
+const mailer =
+  SMTP_USER && process.env.SMTP_PASS
+    ? nodemailer.createTransport({
+        host: process.env.SMTP_HOST || "smtp.zoho.com",
+        port: SMTP_PORT,
+        secure: SMTP_PORT === 465,
+        auth: { user: SMTP_USER, pass: process.env.SMTP_PASS },
+      })
+    : null;
+
+const escHtml = (v) =>
+  String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const oneLine = (v) => String(v ?? "").replace(/[\r\n]+/g, " ").slice(0, 120); // safe for subject lines
+
+const SERVICE_LABELS = {
+  "website-design": "Website design",
+  "mobile-app": "Mobile app",
+  "system-web": "Web-based system",
+  "system-non-web": "Enterprise / desktop system",
+  "creative-design": "Creative design",
+  "digital-marketing": "Digital marketing & support",
+  "ai-ml": "AI & machine learning",
+  consulting: "Technology consulting",
+  training: "Skills training",
+};
+
+function emailLayout(title, rows, bodyText, footer) {
+  const tr = rows
+    .filter(([, v]) => v)
+    .map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;color:#526079;white-space:nowrap;vertical-align:top">${escHtml(k)}</td><td style="padding:6px 0;color:#0f172a">${v}</td></tr>`)
+    .join("");
+  return `<!doctype html><html><body style="margin:0;background:#f7f9fc;font-family:Segoe UI,Roboto,Arial,sans-serif">
+<div style="max-width:600px;margin:0 auto;padding:24px">
+  <div style="background:#0f1b4d;color:#fff;padding:18px 22px;border-radius:12px 12px 0 0;font-weight:700;font-size:16px">Nash Digitech Solutions · ${escHtml(title)}</div>
+  <div style="background:#fff;border:1px solid #e2e8f0;border-top:0;border-radius:0 0 12px 12px;padding:22px">
+    <table style="border-collapse:collapse;font-size:14px;width:100%">${tr}</table>
+    ${bodyText ? `<div style="margin-top:16px;padding:14px 16px;background:#f0f3f9;border-radius:8px;white-space:pre-wrap;font-size:14px;color:#0f172a">${escHtml(bodyText)}</div>` : ""}
+    <p style="margin:20px 0 0;font-size:13px;color:#526079">${footer}</p>
+  </div>
+</div></body></html>`;
+}
+
+// Fire-and-forget: a mail failure must never break the visitor's submission.
+function notify(message) {
+  if (!mailer) return;
+  mailer
+    .sendMail({ from: `"Nash Digitech Website" <${SMTP_USER}>`, to: NOTIFY_TO, ...message })
+    .then(() => console.log("📧 Notification sent:", message.subject))
+    .catch((err) => console.error("📧 Notification failed:", err.message));
+}
+
+function notifyEnquiry(c) {
+  const service = SERVICE_LABELS[c.service] || c.service || "General";
+  const phoneDigits = String(c.phone || "").replace(/\D/g, "");
+  const contactLinks = [
+    `<a href="mailto:${escHtml(c.email)}">${escHtml(c.email)}</a>`,
+    c.phone ? `<a href="tel:${escHtml(c.phone)}">${escHtml(c.phone)}</a>` : "",
+    phoneDigits ? `<a href="https://wa.me/${phoneDigits}">WhatsApp</a>` : "",
+  ].filter(Boolean).join(" · ");
+  notify({
+    replyTo: { name: oneLine(c.name), address: c.email },
+    subject: `New enquiry: ${oneLine(service)} from ${oneLine(c.name)}`,
+    text: [
+      `New enquiry from the website`,
+      ``,
+      `Name: ${c.name}`,
+      `Email: ${c.email}`,
+      c.phone ? `Phone: ${c.phone}` : null,
+      `Service: ${service}`,
+      c.budget ? `Budget: ${c.budget}` : null,
+      `Prefers: ${(c.platforms || []).join(", ") || "email"}`,
+      c.newsletterOptIn ? `Newsletter: opted in` : null,
+      ``,
+      c.message,
+      ``,
+      `Reply to this email to answer ${c.name} directly. Manage enquiries: https://nashdigitechsolutions.co.zw/admin`,
+    ].filter((l) => l !== null).join("\n"),
+    html: emailLayout(
+      "New enquiry",
+      [
+        ["Name", `<strong>${escHtml(c.name)}</strong>`],
+        ["Contact", contactLinks],
+        ["Service", escHtml(service)],
+        ["Budget", escHtml(c.budget)],
+        ["Prefers", escHtml((c.platforms || []).join(", ") || "email")],
+        ["Newsletter", c.newsletterOptIn ? "Opted in" : ""],
+      ],
+      c.message,
+      `Reply to this email to answer ${escHtml(c.name)} directly. <a href="https://nashdigitechsolutions.co.zw/admin">Open the admin dashboard</a>`,
+    ),
+  });
+}
+
+function notifyReview(t) {
+  notify({
+    subject: `New review to moderate: ${t.rating}★ from ${oneLine(t.name)}`,
+    text: `${t.name} (${[t.position, t.country].filter(Boolean).join(", ")}) left a ${t.rating}-star review:\n\n${t.testimonial}\n\nPublish or reject it at https://nashdigitechsolutions.co.zw/admin`,
+    html: emailLayout(
+      "Review awaiting moderation",
+      [
+        ["Reviewer", `<strong>${escHtml(t.name)}</strong>`],
+        ["Role / country", escHtml([t.position, t.country].filter(Boolean).join(" · "))],
+        ["Rating", `<span style="color:#f5a623">${"★".repeat(t.rating)}</span><span style="color:#cbd5e1">${"★".repeat(5 - t.rating)}</span>`],
+      ],
+      t.testimonial,
+      `It stays hidden until you publish it. <a href="https://nashdigitechsolutions.co.zw/admin">Moderate in the admin dashboard</a>`,
+    ),
+  });
+}
+
 app.post("/api/testimonials", writeLimiter, requireDb, async (req, res) => {
   const b = req.body || {};
   const doc = {
@@ -179,6 +299,7 @@ app.post("/api/testimonials", writeLimiter, requireDb, async (req, res) => {
   if (!doc.consentToPublish) return bad(res, "Consent to publish is required.");
   try {
     await Testimonial.create(doc);
+    notifyReview(doc);
     res.status(201).json({ success: true, message: "Thank you! Your review will be published after moderation." });
   } catch (err) {
     console.error("POST testimonial:", err.message);
@@ -204,6 +325,7 @@ app.post("/api/contacts", writeLimiter, requireDb, async (req, res) => {
   doc.privacyConsentAt = new Date();
   try {
     await Contact.create(doc);
+    notifyEnquiry(doc);
     if (doc.newsletterOptIn) {
       await Newsletter.updateOne({ email: doc.email }, { $set: { active: true }, $setOnInsert: { subscribedAt: new Date() } }, { upsert: true });
     }
@@ -294,6 +416,24 @@ admin.use(adminLimiter, requireAdmin, requireDb);
 
 admin.get("/verify", (req, res) => res.json({ success: true }));
 
+// Sends a test notification and reports the SMTP result (admin only).
+admin.post("/notify-test", async (req, res) => {
+  if (!mailer) return bad(res, "Email notifications are not configured (set SMTP_USER and SMTP_PASS).", 503);
+  try {
+    await mailer.verify();
+    await mailer.sendMail({
+      from: `"Nash Digitech Website" <${SMTP_USER}>`,
+      to: NOTIFY_TO,
+      subject: "Test notification from your website",
+      text: "Email notifications are working. You'll get an email like this for every new enquiry and review.",
+      html: emailLayout("Test notification", [["Status", "<strong style=\"color:#0f9d6e\">Working</strong>"]], "", "You'll get an email like this for every new enquiry and review."),
+    });
+    res.json({ success: true, message: `Test email sent to ${NOTIFY_TO}` });
+  } catch (err) {
+    bad(res, "SMTP error: " + err.message, 502);
+  }
+});
+
 admin.get("/testimonials/all", async (req, res) => {
   const testimonials = await Testimonial.find().sort({ createdAt: -1 }).lean();
   res.json({ success: true, testimonials });
@@ -379,6 +519,7 @@ async function start() {
   }
   if (!ADMIN_KEY) console.warn("⚠️ ADMIN_KEY not set: admin API disabled");
   if (!genai) console.warn("⚠️ GEMINI_API_KEY not set: /api/chat disabled");
+  console.log(mailer ? `📧 Email notifications on (to ${NOTIFY_TO})` : "📧 Email notifications off (SMTP_USER/SMTP_PASS not set)");
   app.listen(PORT, "0.0.0.0", () => console.log(`🚀 Server running on port ${PORT}`));
 }
 
