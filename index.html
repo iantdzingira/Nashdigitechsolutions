@@ -1,1587 +1,858 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
   <head>
-    <script type="importmap">
-      {
-        "imports": {
-          "@google/genai": "https://esm.run/@google/genai"
-        }
-      }
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0gXzAnsIemLGyMol4yzL2BPxE0cPce6olQZPLdsfpow=' https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data:; connect-src 'self' https://nashdigitechsolutions-backend.onrender.com https://generativelanguage.googleapis.com https://esm.sh; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <script>
+      (function () {
+        var d = document.documentElement;
+        d.classList.remove("no-js");
+        try {
+          var t = localStorage.getItem("nash_theme");
+          if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          d.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
     </script>
 
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <title>Nash Digitech Solutions | From Code to Cognition</title>
+    <title>Nash Digitech Solutions | Web, App &amp; AI Development in Zimbabwe</title>
     <meta
       name="description"
-      content="Nash Digitech Solutions - From Code to Cognition. We build intelligent software, design compelling brands, and train the next generation of tech leaders in Victoria Falls, Zimbabwe."
+      content="Nash Digitech Solutions builds websites, mobile apps, business systems and AI solutions for businesses across Africa. Based in Victoria Falls, Zimbabwe. Websites from $250."
     />
-    <meta
-      name="keywords"
-      content="Software Development, Web Design, Mobile Apps, AI, Machine Learning, Victoria Falls, Zimbabwe, Digital Solutions, Branding, Technology"
-    />
-    <meta name="author" content="Ian T. Dzingira" />
-
-    <!-- Google Site Verification -->
+    <meta name="author" content="Nash Digitech Solutions" />
+    <meta name="theme-color" content="#0f1b4d" />
     <meta name="google-site-verification" content="bfe48a27c9c0cfb2" />
+    <link rel="canonical" href="https://nashdigitechsolutions.co.zw/" />
 
-    <!-- Open Graph / Social Sharing -->
-    <meta
-      property="og:title"
-      content="Nash Digitech Solutions | From Code to Cognition"
-    />
-    <meta
-      property="og:description"
-      content="We build intelligent software, design compelling brands, and train the next generation of tech leaders."
-    />
+    <meta property="og:site_name" content="Nash Digitech Solutions" />
+    <meta property="og:title" content="Nash Digitech Solutions | From Code to Cognition" />
+    <meta property="og:description" content="Websites, mobile apps, business systems and AI solutions — built in Victoria Falls, Zimbabwe for businesses across Africa and beyond." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://nashdigitechsolutions.co.zw/" />
-    <meta
-      property="og:image"
-      content="https://nashdigitechsolutions.co.zw/og-image.png"
-    />
-
-    <!-- Twitter Card -->
+    <meta property="og:image" content="https://nashdigitechsolutions.co.zw/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_ZW" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      name="twitter:title"
-      content="Nash Digitech Solutions | From Code to Cognition"
-    />
-    <meta
-      name="twitter:description"
-      content="We build intelligent software, design compelling brands, and train the next generation of tech leaders."
-    />
-    <meta
-      name="twitter:image"
-      content="https://nashdigitechsolutions.co.zw/og-image.png"
-    />
+    <meta name="twitter:title" content="Nash Digitech Solutions | From Code to Cognition" />
+    <meta name="twitter:description" content="Websites, mobile apps, business systems and AI solutions from Victoria Falls, Zimbabwe." />
+    <meta name="twitter:image" content="https://nashdigitechsolutions.co.zw/og-image.jpg" />
 
-    <!-- convertico.com/Favicon -->
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="apple-touch-icon" sizes="48×48" href="/apple-touch-icon.png" />
-    <link rel="icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-120x120.png" />
+    <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- Fonts & Styles -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+    <link rel="dns-prefetch" href="https://nashdigitechsolutions-backend.onrender.com" />
+    <link rel="preload" as="image" href="logo-96.webp" type="image/webp" />
     <link
       rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
     />
     <link rel="stylesheet" href="style.css" />
-
-    <!-- Canonical -->
-    <link rel="canonical" href="https://nashdigitechsolutions.co.zw/" />
 
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Organization",
+        "@type": "ProfessionalService",
         "name": "Nash Digitech Solutions",
         "url": "https://nashdigitechsolutions.co.zw/",
-        "logo": "https://nashdigitechsolutions.co.zw/og-image.png",
+        "logo": "https://nashdigitechsolutions.co.zw/icon-512.png",
+        "image": "https://nashdigitechsolutions.co.zw/og-image.jpg",
+        "slogan": "From Code to Cognition",
+        "description": "Website design, mobile app development, custom business systems, AI solutions and creative design in Victoria Falls, Zimbabwe.",
+        "telephone": "+263787182780",
+        "email": "nashdigitechsolutions@gmail.com",
+        "priceRange": "$$",
+        "areaServed": ["ZW", "Africa"],
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Victoria Falls",
+          "addressRegion": "Matabeleland North",
+          "addressCountry": "ZW"
+        },
+        "openingHoursSpecification": [
+          { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "08:00", "closes": "18:00" },
+          { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:00", "closes": "13:00" }
+        ],
+        "founder": { "@type": "Person", "name": "Ian T. Dzingira", "jobTitle": "CEO and Founder" },
         "sameAs": [
           "https://www.facebook.com/share/195SwG8c2m/",
           "https://x.com/ianrikes",
-          "https://www.instagram.com/nashdigitechsolutions?igsh=MWc4a2hheHNsbnliMg==",
-          "https://youtube.com/@nashdigitechsolutions?si=tGFhf5Xv-qzIu2fU"
-        ],
-        "description": "We build intelligent software, design compelling brands, and train the next generation of tech leaders in Victoria Falls, Zimbabwe.",
-        "contactPoint": {
-          "@type": "ContactPoint",
-          "telephone": "+263787182780",
-          "contactType": "Customer Service",
-          "areaServed": "ZW",
-          "availableLanguage": "English"
-        },
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "Victoria Falls",
-          "addressLocality": "Victoria Falls",
-          "addressRegion": "Matabeleland North",
-          "postalCode": "",
-          "addressCountry": "ZW"
-        },
-        "founder": {
-          "@type": "Person",
-          "name": "Ian T. Dzingira",
-          "jobTitle": "CEO and Founder"
-        }
+          "https://www.instagram.com/nashdigitechsolutions",
+          "https://youtube.com/@nashdigitechsolutions"
+        ]
       }
     </script>
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
     <!-- Header -->
-    <header id="header">
-      <div class="container">
-        <nav class="navbar">
-          <a href="/" class="logo">
-            <img src="favicon-512x512.png" alt="Logo" class="logo-image" />
-            <span class="logo-text"><span>Nash </span>Digitech Solutions</span>
-          </a>
+    <header class="site-header" id="header">
+      <div class="container navbar">
+        <a href="#home" class="logo" aria-label="Nash Digitech Solutions — home">
+          <picture>
+            <source srcset="logo-96.webp" type="image/webp" />
+            <img src="logo-96.png" alt="" width="38" height="38" />
+          </picture>
+          <span class="logo-text"><span>Nash</span> Digitech</span>
+        </a>
 
+        <nav aria-label="Primary">
           <ul class="nav-menu">
-            <li><a href="#home" class="active">Home</a></li>
-            <li><a href="#pillars">Our Pillars</a></li>
-            <li><a href="#portfolio">Portfolio</a></li>
             <li><a href="#services">Services</a></li>
-            <li><a href="#testimonials">Testimonials</a></li>
-            <li><a href="#contact">Contact</a></li>
+            <li><a href="#process">Process</a></li>
+            <li><a href="#work">Work</a></li>
+            <li><a href="#estimate">Pricing</a></li>
+            <li><a href="#testimonials">Reviews</a></li>
+            <li><a href="#faq">FAQ</a></li>
           </ul>
-
-          <div class="nav-actions">
-            <button class="hamburger" id="hamburger">
-              <i class="fas fa-bars"></i>
-            </button>
-          </div>
         </nav>
+
+        <div class="nav-actions">
+          <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+          <a href="#contact" class="btn btn-primary btn-sm nav-cta">Start a project</a>
+          <button class="icon-btn hamburger" id="menuOpen" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+        </div>
       </div>
     </header>
 
-    <!-- Sidebar Menu -->
-    <div class="sidebar" id="sidebar">
-      <div class="sidebar-header">
-        <div class="logo">
-          <div class="logo-symbol"></div>
-          <span>Nash</span>Digitech
-        </div>
-        <button class="close-sidebar" id="closeSidebar">
-          <i class="fas fa-times"></i>
+    <!-- Mobile drawer -->
+    <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu">
+      <div class="drawer-header">
+        <span class="logo"><span>Nash</span> Digitech</span>
+        <button class="icon-btn" id="menuClose" type="button" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
-
-      <ul class="sidebar-nav">
-        <li>
-          <a href="#home"><i class="fas fa-home"></i> Home</a>
-        </li>
-        <li>
-          <a href="#pillars"><i class="fas fa-layer-group"></i> Our Pillars</a>
-        </li>
-        <li>
-          <a href="#portfolio"><i class="fas fa-briefcase"></i> Portfolio</a>
-        </li>
-        <li>
-          <a href="#services"><i class="fas fa-cogs"></i> Services</a>
-        </li>
-        <li>
-          <a href="#testimonials"
-            ><i class="fas fa-comment-alt"></i> Testimonials</a
-          >
-        </li>
-        <li>
-          <a href="#contact"><i class="fas fa-envelope"></i> Contact</a>
-        </li>
-      </ul>
-
-      <div class="sidebar-footer">
-        <p>
-          <i class="fas fa-phone"></i>
-          <a href="tel:+263787182780">+263 78 718 2780</a>
-        </p>
-        <p>
-          <i class="fas fa-envelope"></i>
-          <a href="mailto:nashdigitechsolutions@gmail.com"
-            >nashdigitechsolutions@gmail.com</a
-          >
-        </p>
-        <p><i class="fas fa-map-marker-alt"></i> Victoria Falls, Zimbabwe</p>
+      <nav class="drawer-nav" aria-label="Mobile">
+        <a href="#services"><i class="fas fa-layer-group" aria-hidden="true"></i> Services</a>
+        <a href="#process"><i class="fas fa-route" aria-hidden="true"></i> Process</a>
+        <a href="#work"><i class="fas fa-briefcase" aria-hidden="true"></i> Work</a>
+        <a href="#estimate"><i class="fas fa-calculator" aria-hidden="true"></i> Pricing estimator</a>
+        <a href="#testimonials"><i class="fas fa-star" aria-hidden="true"></i> Reviews</a>
+        <a href="#faq"><i class="fas fa-circle-question" aria-hidden="true"></i> FAQ</a>
+        <a href="#contact"><i class="fas fa-envelope" aria-hidden="true"></i> Contact</a>
+      </nav>
+      <div class="drawer-footer">
+        <p><i class="fas fa-phone" aria-hidden="true"></i><a href="tel:+263787182780">+263 78 718 2780</a></p>
+        <p><i class="fas fa-envelope" aria-hidden="true"></i><a href="mailto:nashdigitechsolutions@gmail.com">nashdigitechsolutions@gmail.com</a></p>
+        <p><i class="fas fa-location-dot" aria-hidden="true"></i> Victoria Falls, Zimbabwe</p>
       </div>
     </div>
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
-    <!-- Hero Section -->
-    <section class="hero" id="home">
-      <div class="container">
-        <div class="hero-content">
-          <h1 class="animate-fade-up">
-            From Code to Cognition: Your Complete Technology Partner
-          </h1>
-          <p class="animate-fade-up delay-100">
-            We build intelligent software, design compelling brands, and train
-            the next generation of tech leaders. Based in Victoria Falls,
-            Zimbabwe, we deliver world-class digital solutions to businesses
-            across Africa and beyond.
-          </p>
-
-          <div class="hero-btns animate-fade-up delay-200">
-            <a href="#contact" class="btn btn-primary">
-              <i class="fas fa-rocket"></i> Start Your Project
-            </a>
-            <a href="#services" class="btn btn-secondary">
-              <i class="fas fa-eye"></i> View Services
-            </a>
-          </div>
-
-          <div class="stats-container animate-fade-up delay-300">
-            <div class="stat-item">
-              <div class="stat-number" id="yearsExperience">1</div>
-              <div class="stat-label">Years Experience</div>
+    <main id="main">
+      <!-- Hero -->
+      <section class="hero" id="home">
+        <div class="container hero-grid">
+          <div>
+            <p class="hero-badge"><span class="dot" aria-hidden="true"></span> Victoria Falls, Zimbabwe · Serving clients across Africa</p>
+            <h1>From code to <span class="gradient-text">cognition</span>. Your complete technology partner.</h1>
+            <p class="hero-lead">
+              We design and build websites, mobile apps, business systems and AI-powered tools that help
+              growing businesses work smarter and sell more.
+            </p>
+            <div class="hero-btns">
+              <a href="#contact" class="btn btn-primary">Start your project <span aria-hidden="true">→</span></a>
+              <a href="#estimate" class="btn btn-light"><i class="fas fa-calculator" aria-hidden="true"></i> Estimate your cost</a>
             </div>
-            <div class="stat-item">
-              <div class="stat-number" id="happyClients">0</div>
-              <div class="stat-label">Happy Clients</div>
-            </div>
-            <div class="stat-item">
-              <div class="stat-number">24</div>
-              <div class="stat-label">/7 Support</div>
+            <div class="hero-stats">
+              <div><strong id="foundedYear">2025</strong><span>Founded</span></div>
+              <div><strong><span id="happyClients">—</span></strong><span>Client reviews</span></div>
+              <div><strong>$250</strong><span>Websites from</span></div>
+              <div><strong>24/7</strong><span>Support available</span></div>
             </div>
           </div>
+
+          <div class="hero-visual" aria-hidden="true">
+            <div class="code-card">
+              <div class="code-card-bar"><i></i><i></i><i></i> your-business.js</div>
+<pre><span class="tok-c">// Your idea, shipped.</span>
+<span class="tok-k">const</span> project = <span class="tok-f">nashDigitech</span>({
+  website: <span class="tok-s">"fast, mobile-first"</span>,
+  app: [<span class="tok-s">"iOS"</span>, <span class="tok-s">"Android"</span>],
+  system: <span class="tok-s">"automate operations"</span>,
+  ai: <span class="tok-s">"smart assistant"</span>,
+});
+
+<span class="tok-k">await</span> project.<span class="tok-f">launch</span>();
+<span class="tok-c">// → more customers, less admin</span></pre>
+            </div>
+            <div class="float-chip chip-1"><i class="fas fa-bolt"></i><div>Lightning fast<small>Optimised builds</small></div></div>
+            <div class="float-chip chip-2"><i class="fas fa-robot"></i><div>AI-ready<small>Chatbots &amp; automation</small></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tech strip -->
+      <div class="tech-strip" aria-label="Technologies we use">
+        <p>Built with modern, proven technology</p>
+        <div class="marquee">
+          <ul class="marquee-track">
+            <li><i class="fab fa-react" aria-hidden="true"></i> React</li>
+            <li><i class="fab fa-node-js" aria-hidden="true"></i> Node.js</li>
+            <li><i class="fab fa-swift" aria-hidden="true"></i> Swift</li>
+            <li><i class="fab fa-android" aria-hidden="true"></i> Kotlin</li>
+            <li><i class="fab fa-microsoft" aria-hidden="true"></i> .NET / C#</li>
+            <li><i class="fab fa-php" aria-hidden="true"></i> PHP</li>
+            <li><i class="fas fa-leaf" aria-hidden="true"></i> MongoDB</li>
+            <li><i class="fas fa-database" aria-hidden="true"></i> SQL Server</li>
+            <li><i class="fab fa-wordpress" aria-hidden="true"></i> WordPress</li>
+            <li><i class="fas fa-brain" aria-hidden="true"></i> Generative AI</li>
+            <li><i class="fab fa-figma" aria-hidden="true"></i> Figma</li>
+          </ul>
+          <ul class="marquee-track" aria-hidden="true">
+            <li><i class="fab fa-react"></i> React</li>
+            <li><i class="fab fa-node-js"></i> Node.js</li>
+            <li><i class="fab fa-swift"></i> Swift</li>
+            <li><i class="fab fa-android"></i> Kotlin</li>
+            <li><i class="fab fa-microsoft"></i> .NET / C#</li>
+            <li><i class="fab fa-php"></i> PHP</li>
+            <li><i class="fas fa-leaf"></i> MongoDB</li>
+            <li><i class="fas fa-database"></i> SQL Server</li>
+            <li><i class="fab fa-wordpress"></i> WordPress</li>
+            <li><i class="fas fa-brain"></i> Generative AI</li>
+            <li><i class="fab fa-figma"></i> Figma</li>
+          </ul>
         </div>
       </div>
-    </section>
 
-    <!-- Pillars Section -->
-    <section class="pillars-section" id="pillars">
-      <div class="container">
-        <div class="section-header">
-          <h2 class="animate-fade-up">
-            Our Three Pillars of Intelligent Solutions
-          </h2>
-          <p class="animate-fade-up delay-100">
-            Comprehensive technology services that drive innovation and business
-            growth
-          </p>
-        </div>
-
-        <div class="pillars-grid">
-          <div class="pillar-card animate-fade-up">
-            <div class="pillar-icon">
-              <i class="fas fa-code"></i>
-            </div>
-            <h3>Development</h3>
-            <p>
-              Custom software and web solutions tailored to your business needs
-            </p>
-            <div class="pillar-detail">
-              Custom Web, Mobile Apps, Backend Infrastructure, Full Stack
-              Solutions
-            </div>
+      <!-- Pillars -->
+      <section id="pillars" aria-labelledby="pillars-title">
+        <div class="container">
+          <div class="section-header reveal">
+            <p class="eyebrow">What we do</p>
+            <h2 id="pillars-title">Three pillars of intelligent solutions</h2>
+            <p>One partner for the full journey — from the first sketch to the system that runs your business.</p>
           </div>
-
-          <div class="pillar-card animate-fade-up delay-100">
-            <div class="pillar-icon">
-              <i class="fas fa-palette"></i>
-            </div>
-            <h3>Creative Design</h3>
-            <p>Branding and UI/UX design that captivates and converts</p>
-            <div class="pillar-detail">
-              Logos, Brand Identity, UI/UX Design, Marketing Materials
-            </div>
-          </div>
-
-          <div class="pillar-card animate-fade-up delay-200">
-            <div class="pillar-icon">
-              <i class="fas fa-robot"></i>
-            </div>
-            <h3>AI & Machine Learning</h3>
-            <p>Intelligent systems that learn, adapt, and automate</p>
-            <div class="pillar-detail">
-              Machine Learning Models, Data Science, Automation Systems
-            </div>
+          <div class="grid-3">
+            <article class="card reveal">
+              <div class="card-icon"><i class="fas fa-code" aria-hidden="true"></i></div>
+              <h3>Development</h3>
+              <p>Custom websites, web platforms and mobile apps engineered for speed, security and growth.</p>
+              <ul class="tag-list"><li>Web</li><li>Mobile</li><li>Backend</li><li>APIs</li></ul>
+            </article>
+            <article class="card reveal d1">
+              <div class="card-icon"><i class="fas fa-pen-nib" aria-hidden="true"></i></div>
+              <h3>Creative design</h3>
+              <p>Brand identities and UI/UX that make you look established and turn visitors into customers.</p>
+              <ul class="tag-list"><li>Logos</li><li>Brand identity</li><li>UI/UX</li><li>Print</li></ul>
+            </article>
+            <article class="card reveal d2">
+              <div class="card-icon"><i class="fas fa-robot" aria-hidden="true"></i></div>
+              <h3>AI &amp; automation</h3>
+              <p>Assistants, data insights and workflow automation that save hours of manual work every week.</p>
+              <ul class="tag-list"><li>Chatbots</li><li>Machine learning</li><li>Automation</li></ul>
+            </article>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Portfolio Carousel -->
-    <section class="carousel-section" id="portfolio">
-      <div class="container">
-        <div class="section-header">
-          <h2 class="animate-fade-up">Our Portfolio Gallery</h2>
-          <p class="animate-fade-up delay-100">
-            See examples of our projects and solutions across different
-            industries
-          </p>
-        </div>
-
-        <div class="carousel-container">
-          <div class="owl-carousel owl-theme" id="portfolioCarousel">
-            <div class="portfolio-carousel-item">
-              <img
-                src="https://i.pinimg.com/1200x/76/30/85/7630856095ac7979117823645648bcb5.jpg"
-                class="portfolio-img"
-                alt="Web Development"
-              />
-              <div class="portfolio-overlay">
-                <h4>E-Commerce Platform</h4>
-                <p>Custom online store with payment integration</p>
-              </div>
-            </div>
-            <div class="portfolio-carousel-item">
-              <img
-                src="https://i.pinimg.com/736x/83/66/61/8366613f61c3746fbe94a60d99644b2e.jpg"
-                class="portfolio-img"
-                alt="AI Chatbot"
-              />
-              <div class="portfolio-overlay">
-                <h4>AI Customer Support Chatbot</h4>
-                <p>24/7 intelligent customer service solution</p>
-              </div>
-            </div>
-            <div class="portfolio-carousel-item">
-              <img
-                src="https://i.pinimg.com/1200x/5e/88/ed/5e88ed774a4fa21fac299e2be60b8f91.jpg"
-                class="portfolio-img"
-                alt="Branding"
-              />
-              <div class="portfolio-overlay">
-                <h4>Corporate Branding Package</h4>
-                <p>Logo, brand identity, and marketing materials</p>
-              </div>
-            </div>
-            <div class="portfolio-carousel-item">
-              <img
-                src="https://i.pinimg.com/1200x/0e/f3/f2/0ef3f23057e1c7c59b3fa73da3e32e89.jpg"
-                class="portfolio-img"
-                alt="Mobile App"
-              />
-              <div class="portfolio-overlay">
-                <h4>Mobile Banking App</h4>
-                <p>Secure financial application for iOS & Android</p>
-              </div>
-            </div>
-            <div class="portfolio-carousel-item">
-              <img
-                src="https://i.pinimg.com/736x/87/9d/e2/879de26f8f1eb9563e47d304e2efe8ea.jpg"
-                class="portfolio-img"
-                alt="UI/UX Design"
-              />
-              <div class="portfolio-overlay">
-                <h4>UI/UX Design System</h4>
-                <p>Complete design system for enterprise software</p>
-              </div>
-            </div>
-            <div class="portfolio-carousel-item">
-              <img
-                src="https://i.pinimg.com/736x/0f/53/82/0f5382391da8029e9dd407e932d32531.jpg"
-                class="portfolio-img"
-                alt="AI Dashboard"
-              />
-              <div class="portfolio-overlay">
-                <h4>AI Analytics Dashboard</h4>
-                <p>Machine learning insights and visualization</p>
-              </div>
-            </div>
-            <div class="portfolio-carousel-item">
-              <img
-                src="https://i.pinimg.com/736x/44/93/77/449377fa38ce96cb739d3951c0fb7c38.jpg"
-                class="portfolio-img"
-                alt="Cloud and DevOps"
-              />
-              <div class="portfolio-overlay">
-                <h4>Cloud and DevOps</h4>
-                <p>Scalable cloud infrastructure and DevOps solutions</p>
-              </div>
-            </div>
-            <div class="portfolio-carousel-item">
-              <img
-                src="https://i.pinimg.com/1200x/0e/22/a7/0e22a7624bac98eba4e7589bd66a7619.jpg"
-                class="portfolio-img"
-                alt="Website Design"
-              />
-              <div class="portfolio-overlay">
-                <h4>Corporate Website</h4>
-                <p>Responsive corporate website with CMS</p>
-              </div>
-            </div>
-            <div class="portfolio-carousel-item">
-              <img
-                src="https://i.pinimg.com/1200x/ab/e1/38/abe13885449b56a818403f649c05ed55.jpg"
-                class="portfolio-img"
-                alt="Digital Marketing"
-              />
-              <div class="portfolio-overlay">
-                <h4>Digital Marketing Suite</h4>
-                <p>Complete digital marketing platform</p>
-              </div>
-            </div>
-            <div class="portfolio-carousel-item">
-              <img
-                src="https://i.pinimg.com/1200x/d9/4f/7d/d94f7dfd244b0b68d1d07f9b268293b2.jpg"
-                class="portfolio-img"
-                alt="Data Analytics"
-              />
-              <div class="portfolio-overlay">
-                <h4>School Management System</h4>
-                <p>Comprehensive solution for educational institutions</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Services Section -->
-    <section class="services-section" id="services">
-      <div class="container">
-        <div class="section-header">
-          <h2 class="animate-fade-up">Advanced Digital Solutions</h2>
-          <p class="service-highlight animate-fade-up delay-100">
-            Best Advanced Website Design in Zimbabwe
-          </p>
-        </div>
-
-        <div class="services-filter animate-fade-up">
-          <button class="filter-btn active" data-filter="all">
-            All Services
-          </button>
-          <button class="filter-btn" data-filter="web">Web Development</button>
-          <button class="filter-btn" data-filter="mobile">Mobile Apps</button>
-          <button class="filter-btn" data-filter="system">
-            System Development
-          </button>
-          <button class="filter-btn" data-filter="design">Design</button>
-          <button class="filter-btn" data-filter="marketing">
-            Digital Marketing
-          </button>
-        </div>
-
-        <div class="services-grid">
-          <!-- Professional Website Design -->
-          <div class="service-card animate-fade-up" data-category="web">
-            <div class="service-icon">
-              <i class="fas fa-laptop-code"></i>
-            </div>
-            <h3>Professional Website Design</h3>
-            <p>
-              We create stunning, responsive websites that work perfectly on all
-              devices and drive business growth.
-            </p>
-            <ul class="service-features">
-              <li>
-                <i class="fas fa-check-circle"></i> Up to 15 website pages
-              </li>
-              <li>
-                <i class="fas fa-check-circle"></i> WordPress Website Design
-              </li>
-              <li>
-                <i class="fas fa-check-circle"></i> Content Management System
-                (CMS)
-              </li>
-              <li>
-                <i class="fas fa-check-circle"></i> Responsive Website Design
-              </li>
-              <li>
-                <i class="fas fa-check-circle"></i> Photo Galleries & Multimedia
-              </li>
-              <li><i class="fas fa-check-circle"></i> Website Contact Forms</li>
-            </ul>
-            <div class="service-price">
-              <span>Starting at</span>
-              <div class="price">$250+</div>
-            </div>
+      <!-- Services -->
+      <section class="section-alt" id="services" aria-labelledby="services-title">
+        <div class="container">
+          <div class="section-header reveal">
+            <p class="eyebrow">Services &amp; pricing</p>
+            <h2 id="services-title">Transparent starting prices</h2>
+            <p>Every project is scoped to your needs. These are typical starting points — use the estimator below for a closer figure.</p>
           </div>
 
-          <!-- iOS & Android App Development -->
-          <div
-            class="service-card animate-fade-up delay-100"
-            data-category="mobile"
-          >
-            <div class="service-icon">
-              <i class="fas fa-mobile-alt"></i>
-            </div>
-            <h3>iOS & Android App Development</h3>
-            <p>
-              Native and cross-platform mobile applications for both iOS and
-              Android devices.
-            </p>
-            <ul class="service-features">
-              <li>
-                <i class="fas fa-check-circle"></i> iOS App Development (Swift)
-              </li>
-              <li>
-                <i class="fas fa-check-circle"></i> Android App Development
-                (Kotlin/Java)
-              </li>
-              <li>
-                <i class="fas fa-check-circle"></i> Cross-platform (React
-                Native/Flutter)
-              </li>
-              <li>
-                <i class="fas fa-check-circle"></i> App Store & Play Store
-                Deployment
-              </li>
-              <li><i class="fas fa-check-circle"></i> Push Notifications</li>
-              <li>
-                <i class="fas fa-check-circle"></i> Backend API Integration
-              </li>
-            </ul>
-            <div class="service-price">
-              <span>Starting at</span>
-              <div class="price">$500+</div>
-            </div>
+          <div class="filter-bar reveal" role="group" aria-label="Filter services">
+            <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All services</button>
+            <button class="filter-btn" type="button" data-filter="web" aria-pressed="false">Web</button>
+            <button class="filter-btn" type="button" data-filter="mobile" aria-pressed="false">Mobile</button>
+            <button class="filter-btn" type="button" data-filter="system" aria-pressed="false">Systems</button>
+            <button class="filter-btn" type="button" data-filter="design" aria-pressed="false">Design</button>
+            <button class="filter-btn" type="button" data-filter="marketing" aria-pressed="false">Marketing</button>
           </div>
 
-          <!-- System Development (Non-Web) -->
-          <div
-            class="service-card animate-fade-up delay-200"
-            data-category="system"
-          >
-            <div class="service-icon">
-              <i class="fas fa-server"></i>
-            </div>
-            <h3>System Development (Non-Web)</h3>
-            <p>
-              Custom desktop applications, enterprise systems, and automation
-              solutions.
-            </p>
-            <ul class="service-features">
-              <li><i class="fas fa-check-circle"></i> Desktop Applications</li>
-              <li>
-                <i class="fas fa-check-circle"></i> Enterprise Resource Planning
-                (ERP)
-              </li>
-              <li>
-                <i class="fas fa-check-circle"></i> Customer Relationship
-                Management (CRM)
-              </li>
-              <li>
-                <i class="fas fa-check-circle"></i> Inventory Management Systems
-              </li>
-              <li>
-                <i class="fas fa-check-circle"></i> Database Design &
-                Development
-              </li>
-              <li>
-                <i class="fas fa-check-circle"></i> API Development &
-                Integration
-              </li>
-            </ul>
-            <div class="service-price">
-              <span>Starting at</span>
-              <div class="price">$1,000+</div>
-            </div>
-          </div>
-
-          <!-- System Development (Web-Based) -->
-          <div
-            class="service-card animate-fade-up delay-300"
-            data-category="system web"
-          >
-            <div class="service-icon">
-              <i class="fas fa-network-wired"></i>
-            </div>
-            <h3>System Development (Web-Based)</h3>
-            <p>
-              Advanced web applications with complex functionality and
-              integrations.
-            </p>
-            <ul class="service-features">
-              <li>
-                <i class="fas fa-check-circle"></i> Interactive Web Applications
-              </li>
-              <li><i class="fas fa-check-circle"></i> E-commerce Platforms</li>
-              <li>
-                <i class="fas fa-check-circle"></i> Learning Management Systems
-              </li>
-              <li>
-                <i class="fas fa-check-circle"></i> Payment Gateway Integration
-              </li>
-              <li><i class="fas fa-check-circle"></i> Real-time Features</li>
-              <li>
-                <i class="fas fa-check-circle"></i> Admin Dashboard & Analytics
-              </li>
-            </ul>
-            <div class="service-price">
-              <span>Starting at</span>
-              <div class="price">$700+</div>
-            </div>
-          </div>
-
-          <!-- Digital Marketing & Support -->
-          <div class="service-card animate-fade-up" data-category="marketing">
-            <div class="service-icon">
-              <i class="fas fa-chart-line"></i>
-            </div>
-            <h3>Digital Marketing & Support</h3>
-            <p>
-              Complete digital presence setup with ongoing support,
-              optimization, and 24/7 monitoring.
-            </p>
-            <ul class="service-features">
-              <li>
-                <i class="fas fa-check-circle"></i> Social Media Set-up &
-                Integration
-              </li>
-              <li>
-                <i class="fas fa-check-circle"></i> Google Search Console Set-up
-              </li>
-              <li>
-                <i class="fas fa-check-circle"></i> Google Analytics Integration
-              </li>
-              <li>
-                <i class="fas fa-check-circle"></i> 24/7 Support: Phone, Email,
-                Chat
-              </li>
-              <li>
-                <i class="fas fa-check-circle"></i> Monthly Maintenance Plans
-              </li>
-              <li>
-                <i class="fas fa-check-circle"></i> Performance Optimization
-              </li>
-            </ul>
-            <div class="service-price">
-              <span>Starting at</span>
-              <div class="price">$100/mo</div>
-            </div>
-          </div>
-
-          <!-- Creative Design Services -->
-          <div
-            class="service-card animate-fade-up delay-100"
-            data-category="design"
-          >
-            <div class="service-icon">
-              <i class="fas fa-paint-brush"></i>
-            </div>
-            <h3>Creative Design Services</h3>
-            <p>
-              Professional branding, logo design, and marketing materials that
-              elevate your business.
-            </p>
-            <ul class="service-features">
-              <li>
-                <i class="fas fa-check-circle"></i> Logo & Brand Identity Design
-              </li>
-              <li>
-                <i class="fas fa-check-circle"></i> UI/UX Design for Websites &
-                Apps
-              </li>
-              <li>
-                <i class="fas fa-check-circle"></i> Marketing Materials Design
-              </li>
-              <li><i class="fas fa-check-circle"></i> Social Media Graphics</li>
-              <li><i class="fas fa-check-circle"></i> Print Design Services</li>
-              <li><i class="fas fa-check-circle"></i> Brand Style Guides</li>
-            </ul>
-            <div class="service-price">
-              <span>Starting at</span>
-              <div class="price">$75+</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Testimonials Section -->
-    <section class="testimonials-section" id="testimonials">
-      <div class="container">
-        <div class="section-header">
-          <h2 class="animate-fade-up">What Our Clients Say</h2>
-          <p class="animate-fade-up delay-100">
-            Hear from businesses we've helped transform digitally
-          </p>
-        </div>
-
-        <div class="testimonials-container">
-          <div class="testimonial-slider" id="testimonialSlider">
-            <!-- Testimonials loaded dynamically -->
-          </div>
-
-          <div class="testimonial-controls">
-            <button class="testimonial-prev">
-              <i class="fas fa-chevron-left"></i>
-            </button>
-            <div class="testimonial-dots" id="testimonialDots">
-              <!-- Dots generated dynamically -->
-            </div>
-            <button class="testimonial-next">
-              <i class="fas fa-chevron-right"></i>
-            </button>
-          </div>
-        </div>
-
-        <div class="testimonial-actions">
-          <button class="btn btn-primary" id="submitTestimonialBtn">
-            <i class="fas fa-comment-medical"></i> Add a testimonial.
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Testimonial Submission Modal -->
-    <div class="modal" id="testimonialSubmissionModal">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h3>Share Your Experience</h3>
-          <button class="modal-close" id="closeTestimonialModal">
-            &times;
-          </button>
-        </div>
-        <form id="testimonialSubmissionForm">
-          <div class="form-group">
-            <label for="testimonialName">Your Name *</label>
-            <input
-              type="text"
-              id="testimonialName"
-              required
-              placeholder="Your full name"
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="testimonialPosition">Your Position/Company</label>
-            <input
-              type="text"
-              id="testimonialPosition"
-              placeholder="CEO, Marketing Manager, etc."
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="testimonialCountry">Your Country *</label>
-            <input
-              type="text"
-              id="testimonialCountry"
-              required
-              placeholder="e.g., Zimbabwe, South Africa"
-            />
-          </div>
-
-          <div class="form-group">
-            <label>Rating (1-5) *</label>
-            <div class="rating-stars" id="testimonialRatingStars">
-              <i class="far fa-star" data-rating="1"></i>
-              <i class="far fa-star" data-rating="2"></i>
-              <i class="far fa-star" data-rating="3"></i>
-              <i class="far fa-star" data-rating="4"></i>
-              <i class="far fa-star" data-rating="5"></i>
-            </div>
-            <input type="hidden" id="testimonialRating" required />
-          </div>
-
-          <div class="form-group">
-            <label for="testimonialText">Your Feedback *</label>
-            <textarea
-              id="testimonialText"
-              rows="5"
-              required
-              placeholder="Tell us about your experience with Nash Digitech..."
-            ></textarea>
-          </div>
-
-          <div class="form-group">
-            <label for="testimonialEmail">Email (for verification)</label>
-            <input
-              type="email"
-              id="testimonialEmail"
-              placeholder="your@email.com"
-            />
-          </div>
-
-          <button type="submit" class="btn btn-primary">
-            <i class="fas fa-paper-plane"></i> Submit Feedback
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <!-- Newsletter Section -->
-    <section class="newsletter-section">
-      <div class="container">
-        <div class="newsletter-content animate-fade-up">
-          <div class="newsletter-text">
-            <h3>Stay Updated with Tech Insights</h3>
-            <p>
-              Subscribe to our newsletter for the latest in technology trends,
-              business tips, and exclusive offers.
-            </p>
-          </div>
-          <div class="newsletter-form">
-            <form id="newsletterForm">
-              <div class="form-group">
-                <input
-                  type="email"
-                  id="newsletterEmail"
-                  placeholder="Enter your email address"
-                  required
-                />
-                <button type="submit" class="btn btn-accent">Subscribe</button>
-              </div>
-              <div class="form-message" id="newsletterMessage"></div>
-            </form>
-          </div>
-        </div>
-      </div>
-    </section>
-    <!-- Contact Section -->
-    <section class="contact-section" id="contact">
-      <div class="container">
-        <div class="section-header">
-          <h2 class="animate-fade-up">Get In Touch</h2>
-          <p class="animate-fade-up delay-100">
-            Ready to transform your digital presence? Contact us today for a
-            free consultation
-          </p>
-        </div>
-
-        <div class="contact-container">
-          <div class="contact-info animate-fade-up">
-            <h3>Start Your Digital Journey</h3>
-            <p>
-              Whether you need a new website, custom software, or digital
-              transformation consulting, we're here to help. Reach out to
-              discuss your project requirements.
-            </p>
-
-            <div class="contact-details">
-              <div class="contact-item">
-                <div class="contact-icon">
-                  <i class="fas fa-phone"></i>
-                </div>
-                <div class="contact-text">
-                  <h4>Phone</h4>
-                  <p><a href="tel:+263787182780">+263 78 718 2780</a></p>
-                </div>
-              </div>
-
-              <div class="contact-item">
-                <div class="contact-icon">
-                  <i class="fas fa-envelope"></i>
-                </div>
-                <div class="contact-text">
-                  <h4>Email</h4>
-                  <p>
-                    <a href="mailto:nashdigitechsolutions@gmail.com"
-                      >nashdigitechsolutions@gmail.com</a
-                    >
-                  </p>
-                </div>
-              </div>
-
-              <div class="contact-item">
-                <div class="contact-icon">
-                  <i class="fas fa-map-marker-alt"></i>
-                </div>
-                <div class="contact-text">
-                  <h4>Address</h4>
-                  <p>
-                    <a
-                      href="https://maps.google.com/?q=Victoria+Falls+Zimbabwe"
-                      target="_blank"
-                      >Victoria Falls, Zimbabwe</a
-                    >
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div class="social-media-platforms">
-              <h4>Connect With Us</h4>
-              <div class="social-icons">
-                <a
-                  href="https://wa.me/263787182780"
-                  class="social-icon"
-                  target="_blank"
-                  title="WhatsApp"
-                >
-                  <i class="fab fa-whatsapp"></i>
-                </a>
-                <a
-                  href="https://www.instagram.com/nashdigitechsolutions?igsh=MWc4a2hheHNsbnliMg=="
-                  class="social-icon"
-                  target="_blank"
-                  title="Instagram"
-                >
-                  <i class="fab fa-instagram"></i>
-                </a>
-                <a
-                  href="https://www.facebook.com/share/195SwG8c2m/"
-                  class="social-icon"
-                  target="_blank"
-                  title="Facebook"
-                >
-                  <i class="fab fa-facebook-f"></i>
-                </a>
-                <a
-                  href="https://x.com/ianrikes"
-                  class="social-icon"
-                  target="_blank"
-                  title="X (formerly Twitter)"
-                  style="display: inline-flex; align-items: center"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
-                    fill="currentColor"
-                    viewBox="0 0 16 16"
-                  >
-                    <path
-                      d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865l8.875 11.633Z"
-                    />
-                  </svg>
-                </a>
-                <a
-                  href="https://youtube.com/@nashdigitechsolutions?si=tGFhf5Xv-qzIu2fU"
-                  class="social-icon"
-                  target="_blank"
-                  title="YouTube"
-                >
-                  <i class="fab fa-youtube"></i>
-                </a>
-                <a
-                  href="mailto:nashdigitechsolutions@gmail.com"
-                  class="social-icon"
-                  target="_blank"
-                  title="Email"
-                >
-                  <i class="fas fa-envelope"></i>
-                </a>
-              </div>
-            </div>
-
-            <div class="business-hours">
-              <h4>Business Hours</h4>
-              <p>
-                <i class="far fa-clock"></i> Monday - Friday: 8:00 AM - 6:00 PM
-              </p>
-              <p><i class="far fa-clock"></i> Saturday: 9:00 AM - 1:00 PM</p>
-              <p>
-                <i class="fas fa-headset"></i> 24/7 Emergency Support Available
-              </p>
-            </div>
-
-            <div class="pricing-summary">
-              <h4>Starting Prices</h4>
-              <ul>
-                <li>
-                  <i class="fas fa-check"></i> Website Design:
-                  <strong>$250+</strong>
-                </li>
-                <li>
-                  <i class="fas fa-check"></i> Mobile Apps:
-                  <strong>$500+</strong>
-                </li>
-                <li>
-                  <i class="fas fa-check"></i> System Development (Web):
-                  <strong>$700+</strong>
-                </li>
-                <li>
-                  <i class="fas fa-check"></i> System Development (Non-Web):
-                  <strong>$1,000+</strong>
-                </li>
-                <li>
-                  <i class="fas fa-check"></i> Digital Marketing:
-                  <strong>$100/month</strong>
-                </li>
-                <li>
-                  <i class="fas fa-check"></i> Creative Design:
-                  <strong>$75+</strong>
-                </li>
+          <div class="grid-3" id="servicesGrid">
+            <article class="card service-card reveal" data-category="web">
+              <div class="card-icon"><i class="fas fa-laptop-code" aria-hidden="true"></i></div>
+              <h3>Professional website design</h3>
+              <p>Fast, responsive websites that look great on every device and help customers find you.</p>
+              <ul class="feature-list">
+                <li><i class="fas fa-check" aria-hidden="true"></i> Up to 15 pages</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i> WordPress or custom build</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i> Content management (CMS)</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i> Galleries, contact forms &amp; SEO basics</li>
               </ul>
-            </div>
+              <div class="price-row"><div><small>Starting at</small><strong>$250</strong></div><a class="btn btn-ghost btn-sm" href="#contact" data-service="website-design">Enquire</a></div>
+            </article>
 
-            <div class="signature-box">
-              <div class="signature-name">Ian T. Dzingira</div>
-              <div class="signature-title">CEO and Founder</div>
-              <div class="signature-contact">
-                <p>
-                  <i class="fas fa-quote-left"></i> From Code to Cognition: Your
-                  Complete Technology Partner
-                </p>
+            <article class="card service-card reveal d1" data-category="mobile">
+              <div class="card-icon"><i class="fas fa-mobile-screen" aria-hidden="true"></i></div>
+              <h3>iOS &amp; Android apps</h3>
+              <p>Native and cross-platform mobile apps, from MVP to App Store and Play Store launch.</p>
+              <ul class="feature-list">
+                <li><i class="fas fa-check" aria-hidden="true"></i> Swift &amp; Kotlin native apps</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i> React Native / Flutter</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i> Push notifications &amp; APIs</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i> Store submission &amp; deployment</li>
+              </ul>
+              <div class="price-row"><div><small>Starting at</small><strong>$500</strong></div><a class="btn btn-ghost btn-sm" href="#contact" data-service="mobile-app">Enquire</a></div>
+            </article>
+
+            <article class="card service-card reveal d2" data-category="system web">
+              <div class="card-icon"><i class="fas fa-network-wired" aria-hidden="true"></i></div>
+              <h3>Web-based systems</h3>
+              <p>Online platforms with logins, dashboards, payments and real-time features.</p>
+              <ul class="feature-list">
+                <li><i class="fas fa-check" aria-hidden="true"></i> E-commerce &amp; booking platforms</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i> Learning management systems</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i> Payment gateway integration</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i> Admin dashboards &amp; analytics</li>
+              </ul>
+              <div class="price-row"><div><small>Starting at</small><strong>$700</strong></div><a class="btn btn-ghost btn-sm" href="#contact" data-service="system-web">Enquire</a></div>
+            </article>
+
+            <article class="card service-card reveal" data-category="system">
+              <div class="card-icon"><i class="fas fa-server" aria-hidden="true"></i></div>
+              <h3>Enterprise &amp; desktop systems</h3>
+              <p>ERP, CRM and inventory software tailored to how your organisation actually works.</p>
+              <ul class="feature-list">
+                <li><i class="fas fa-check" aria-hidden="true"></i> Desktop applications</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i> ERP, CRM &amp; inventory systems</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i> Database design</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i> API development &amp; integration</li>
+              </ul>
+              <div class="price-row"><div><small>Starting at</small><strong>$1,000</strong></div><a class="btn btn-ghost btn-sm" href="#contact" data-service="system-non-web">Enquire</a></div>
+            </article>
+
+            <article class="card service-card reveal d1" data-category="design">
+              <div class="card-icon"><i class="fas fa-palette" aria-hidden="true"></i></div>
+              <h3>Creative design</h3>
+              <p>Branding and visuals that make your business instantly recognisable and trustworthy.</p>
+              <ul class="feature-list">
+                <li><i class="fas fa-check" aria-hidden="true"></i> Logo &amp; brand identity</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i> UI/UX for web &amp; apps</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i> Social media &amp; marketing graphics</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i> Brand style guides</li>
+              </ul>
+              <div class="price-row"><div><small>Starting at</small><strong>$75</strong></div><a class="btn btn-ghost btn-sm" href="#contact" data-service="creative-design">Enquire</a></div>
+            </article>
+
+            <article class="card service-card reveal d2" data-category="marketing">
+              <div class="card-icon"><i class="fas fa-chart-line" aria-hidden="true"></i></div>
+              <h3>Digital marketing &amp; support</h3>
+              <p>Ongoing care so your site stays fast, secure, visible on Google and up to date.</p>
+              <ul class="feature-list">
+                <li><i class="fas fa-check" aria-hidden="true"></i> Social media setup &amp; integration</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i> Google Search Console &amp; Analytics</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i> Monthly maintenance &amp; backups</li>
+                <li><i class="fas fa-check" aria-hidden="true"></i> Phone, email &amp; chat support</li>
+              </ul>
+              <div class="price-row"><div><small>Starting at</small><strong>$100<span style="font-size: 0.9rem; font-weight: 600">/mo</span></strong></div><a class="btn btn-ghost btn-sm" href="#contact" data-service="digital-marketing">Enquire</a></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Process -->
+      <section id="process" aria-labelledby="process-title">
+        <div class="container">
+          <div class="section-header reveal">
+            <p class="eyebrow">How we work</p>
+            <h2 id="process-title">A clear process, no surprises</h2>
+            <p>You always know what's happening, what's next and what it costs.</p>
+          </div>
+          <ol class="process">
+            <li class="step card reveal">
+              <h3>Discover</h3>
+              <p>A free consultation to understand your goals, users and budget. You get a written scope and fixed quote.</p>
+            </li>
+            <li class="step card reveal d1">
+              <h3>Design</h3>
+              <p>Wireframes and visual designs you can click through and comment on before a line of code is written.</p>
+            </li>
+            <li class="step card reveal d2">
+              <h3>Build</h3>
+              <p>Development in short milestones with regular demos, so you see progress and steer as we go.</p>
+            </li>
+            <li class="step card reveal d3">
+              <h3>Launch &amp; support</h3>
+              <p>Testing, go-live, training for your team and a 30-day warranty — plus optional ongoing support.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Work -->
+      <section class="section-alt" id="work" aria-labelledby="work-title">
+        <div class="container">
+          <div class="section-header reveal">
+            <p class="eyebrow">Featured work</p>
+            <h2 id="work-title">Products we've built</h2>
+            <p>A selection of platforms designed and developed in-house.</p>
+          </div>
+          <div class="grid-3">
+            <article class="card work-card reveal">
+              <div class="work-cover cover-a"><i class="fas fa-house-chimney" aria-hidden="true"></i></div>
+              <div class="work-body">
+                <span class="kicker">Web platform</span>
+                <h3>BNB-Hunt</h3>
+                <p>A real-estate and accommodation discovery platform that helps people search, compare and find places to stay.</p>
+                <ul class="tag-list"><li>Search</li><li>Listings</li><li>Responsive</li></ul>
               </div>
-            </div>
+            </article>
+            <article class="card work-card reveal d1">
+              <div class="work-cover cover-b"><i class="fas fa-scale-balanced" aria-hidden="true"></i></div>
+              <div class="work-body">
+                <span class="kicker">Business system</span>
+                <h3>Legal Document Management</h3>
+                <p>A digital workflow for drafting, storing and tracking legal documents, replacing paper files and email chains.</p>
+                <ul class="tag-list"><li>Workflow</li><li>Secure storage</li><li>Roles</li></ul>
+              </div>
+            </article>
+            <article class="card work-card reveal d2">
+              <div class="work-cover cover-c"><i class="fas fa-graduation-cap" aria-hidden="true"></i></div>
+              <div class="work-body">
+                <span class="kicker">Education system</span>
+                <h3>SchoolSys</h3>
+                <p>A school management system covering students, classes, fees and reporting for administrators and staff.</p>
+                <ul class="tag-list"><li>Admin</li><li>Fees</li><li>Reporting</li></ul>
+              </div>
+            </article>
           </div>
 
-          <div class="contact-form animate-fade-up delay-100">
-            <form id="contactForm">
-              <div class="form-row">
-                <div class="form-group">
-                  <label class="form-label" for="name">Full Name *</label>
-                  <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    class="form-control"
-                    required
-                    placeholder="Enter your full name"
-                  />
-                </div>
+          <ul class="capabilities" aria-label="Other solutions we build">
+            <li class="reveal"><i class="fas fa-cart-shopping" aria-hidden="true"></i> E-commerce stores</li>
+            <li class="reveal d1"><i class="fas fa-comments" aria-hidden="true"></i> AI support chatbots</li>
+            <li class="reveal d2"><i class="fas fa-building-columns" aria-hidden="true"></i> Fintech &amp; payments</li>
+            <li class="reveal d3"><i class="fas fa-chart-pie" aria-hidden="true"></i> Analytics dashboards</li>
+            <li class="reveal"><i class="fas fa-calendar-check" aria-hidden="true"></i> Booking systems</li>
+            <li class="reveal d1"><i class="fas fa-boxes-stacked" aria-hidden="true"></i> Inventory &amp; POS</li>
+            <li class="reveal d2"><i class="fas fa-cloud" aria-hidden="true"></i> Cloud &amp; DevOps</li>
+            <li class="reveal d3"><i class="fas fa-bullhorn" aria-hidden="true"></i> Digital marketing</li>
+          </ul>
+        </div>
+      </section>
 
-                <div class="form-group">
-                  <label class="form-label" for="email">Email Address *</label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    class="form-control"
-                    required
-                    placeholder="your@email.com"
-                  />
-                </div>
+      <!-- Estimator -->
+      <section id="estimate" aria-labelledby="estimate-title">
+        <div class="container">
+          <div class="section-header reveal">
+            <p class="eyebrow">Project estimator</p>
+            <h2 id="estimate-title">Get a ballpark price in 30 seconds</h2>
+            <p>Pick what you need and see an indicative range instantly. We'll confirm a fixed quote after a free consultation.</p>
+          </div>
+
+          <form class="estimator" id="estimator" aria-describedby="estimateNote">
+            <div class="reveal">
+              <fieldset>
+                <legend>1. What do you want to build?</legend>
+                <div class="choice-grid" id="estType"></div>
+              </fieldset>
+              <fieldset>
+                <legend>2. How complex is it?</legend>
+                <div class="choice-grid" id="estScale"></div>
+              </fieldset>
+              <fieldset>
+                <legend>3. Any extras?</legend>
+                <div class="choice-grid cols-2" id="estAddons"></div>
+              </fieldset>
+            </div>
+
+            <aside class="estimate-panel reveal d1" aria-live="polite">
+              <h3>Estimated investment</h3>
+              <div class="estimate-value" id="estTotal">$250 – $330</div>
+              <div class="estimate-monthly" id="estMonthly"></div>
+              <ul class="estimate-summary" id="estSummary"></ul>
+              <button type="button" class="btn btn-primary btn-block" id="estRequest">Request a fixed quote <span aria-hidden="true">→</span></button>
+              <p class="estimate-note" id="estimateNote">Indicative only and not a binding offer. Final pricing depends on scope and is confirmed in writing before work begins.</p>
+            </aside>
+          </form>
+        </div>
+      </section>
+
+      <!-- Testimonials -->
+      <section class="section-alt" id="testimonials" aria-labelledby="testimonials-title">
+        <div class="container">
+          <div class="section-header reveal">
+            <p class="eyebrow">Client reviews</p>
+            <h2 id="testimonials-title">What our clients say</h2>
+            <p>Reviews are submitted by clients and moderated before they appear.</p>
+          </div>
+
+          <div class="testimonials-wrap reveal" role="region" aria-roledescription="carousel" aria-label="Client reviews">
+            <div class="testimonial-viewport" id="testimonialSlider" aria-live="polite">
+              <p class="empty-state">Loading reviews…</p>
+            </div>
+            <div class="t-controls" id="testimonialControls" hidden>
+              <button class="icon-btn" type="button" id="tPrev" aria-label="Previous review"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+              <div class="t-dots" id="testimonialDots"></div>
+              <button class="icon-btn" type="button" id="tNext" aria-label="Next review"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+            </div>
+            <button class="btn btn-ghost" type="button" id="openReview"><i class="fas fa-pen" aria-hidden="true"></i> Write a review</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" aria-labelledby="faq-title">
+        <div class="container">
+          <div class="section-header reveal">
+            <p class="eyebrow">FAQ</p>
+            <h2 id="faq-title">Questions, answered</h2>
+          </div>
+          <div class="faq-list reveal">
+            <details>
+              <summary>How much does a website cost?</summary>
+              <p>Websites start at $250 for a professional informational site. Online stores and custom web platforms typically start at $700. Use the estimator above for a ballpark, and we'll give you a fixed written quote after a free consultation.</p>
+            </details>
+            <details>
+              <summary>How long does a project take?</summary>
+              <p>A standard business website usually takes 2–4 weeks. E-commerce sites, apps and custom systems typically take 6–12 weeks depending on scope and how quickly content and feedback are provided.</p>
+            </details>
+            <details>
+              <summary>Do you require a deposit?</summary>
+              <p>Yes — a 50% deposit secures your slot and starts work. The balance is due on completion, before final hand-over.</p>
+            </details>
+            <details>
+              <summary>Will I own the code and designs?</summary>
+              <p>Yes. Once the project is paid in full, you own the final deliverables. We may show the work in our portfolio unless you ask us not to.</p>
+            </details>
+            <details>
+              <summary>Do you work with clients outside Zimbabwe?</summary>
+              <p>Absolutely. We work with clients across Africa and beyond via email, WhatsApp and video calls, and we're flexible with time zones.</p>
+            </details>
+          </div>
+          <p class="faq-more"><a class="btn btn-ghost" href="faq.html">See all FAQs</a></p>
+        </div>
+      </section>
+
+      <!-- Newsletter -->
+      <div class="cta-band">
+        <div class="container">
+          <div class="cta-inner reveal">
+            <div>
+              <h2>Tech insights for growing businesses</h2>
+              <p>Occasional, practical tips on websites, apps and AI — plus early access to offers. No spam; unsubscribe any time.</p>
+            </div>
+            <form id="newsletterForm" novalidate>
+              <div class="inline-form">
+                <label for="newsletterEmail" class="sr-only">Email address</label>
+                <input type="email" id="newsletterEmail" name="email" placeholder="you@company.com" autocomplete="email" required />
+                <button type="submit" class="btn">Subscribe</button>
               </div>
-
-              <div class="form-group">
-                <label class="form-label" for="phone">Phone Number</label>
-                <input
-                  type="tel"
-                  id="phone"
-                  name="phone"
-                  class="form-control"
-                  placeholder="+263 xxx xxx xxx"
-                />
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="service"
-                  >Service Interested In *</label
-                >
-                <select
-                  id="service"
-                  name="service"
-                  class="form-control"
-                  required
-                >
-                  <option value="">Select a service</option>
-                  <option value="website-design" data-price="$500+">
-                    Website Design ($250+)
-                  </option>
-                  <option value="mobile-app" data-price="$500+">
-                    Mobile App Development ($500+)
-                  </option>
-                  <option value="system-non-web" data-price="$1,000+">
-                    System Development - Non-Web ($1,000+)
-                  </option>
-                  <option value="system-web" data-price="$700+">
-                    System Development - Web ($700+)
-                  </option>
-                  <option value="digital-marketing" data-price="$100/month">
-                    Digital Marketing ($100/month)
-                  </option>
-                  <option value="creative-design" data-price="$75+">
-                    Creative Design ($75+)
-                  </option>
-                  <option value="ai-ml">AI & Machine Learning</option>
-                  <option value="consulting">Technology Consulting</option>
-                  <option value="training">Skills Training</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="budget"
-                  >Project Budget (USD)</label
-                >
-                <select id="budget" name="budget" class="form-control">
-                  <option value="">Select budget range</option>
-                  <option value="500-1000">$50 - $100</option>
-                  <option value="1000-5000">$100 - $500</option>
-                  <option value="5000-10000">$500 - $1,000</option>
-                  <option value="10000-25000">$1,000 - $2,500</option>
-                  <option value="25000+">$2,500+</option>
-                  <option value="not-sure">Not Sure / Not Above</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="message"
-                  >Project Details *</label
-                >
-                <textarea
-                  id="message"
-                  name="message"
-                  class="form-control"
-                  rows="6"
-                  required
-                  placeholder="Tell us about your project requirements, timeline, and expectations..."
-                ></textarea>
-              </div>
-
-              <div class="form-group">
-                <label class="checkbox-label">
-                  <input
-                    type="checkbox"
-                    id="newsletterOptIn"
-                    name="newsletterOptIn"
-                    checked
-                  />
-                  <span
-                    >Subscribe to our newsletter for tech insights and
-                    updates</span
-                  >
-                </label>
-              </div>
-
-              <div class="form-group">
-                <label class="checkbox-label">
-                  <input
-                    type="checkbox"
-                    id="agreeTerms"
-                    name="agreeTerms"
-                    required
-                  />
-                  <span
-                    >I agree to receive communication via selected platforms
-                    *</span
-                  >
-                </label>
-              </div>
-
-              <button
-                type="button"
-                class="btn btn-primary"
-                id="sendFeedbackBtn"
-                style="width: 100%"
-              >
-                <i class="fas fa-paper-plane"></i> Send Feedback
-              </button>
-
-              <div id="formStatus" class="form-status"></div>
+              <p class="fine-print">By subscribing you agree to receive our newsletter. See our <a href="privacy.html">Privacy Policy</a>.</p>
+              <div class="form-status" id="newsletterMessage" role="status"></div>
             </form>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- Social Media Platform Modal -->
-    <div class="modal" id="socialMediaModal">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h3>Select Contact Platform</h3>
-          <button class="modal-close" id="closeSocialModal">&times;</button>
-        </div>
-        <div class="modal-body">
-          <p>Where would you like us to contact you? (Select one or more)</p>
-          <div class="social-platform-options">
-            <label class="platform-option-modal">
-              <input type="checkbox" name="contact-platform" value="whatsapp" />
-              <div class="platform-content">
-                <i class="fab fa-whatsapp"></i>
-                <span>WhatsApp</span>
-              </div>
-            </label>
-
-            <label class="platform-option-modal">
-              <input
-                type="checkbox"
-                name="contact-platform"
-                value="instagram"
-              />
-              <div class="platform-content">
-                <i class="fab fa-instagram"></i>
-                <span>Instagram</span>
-              </div>
-            </label>
-
-            <label class="platform-option-modal">
-              <input type="checkbox" name="contact-platform" value="facebook" />
-              <div class="platform-content">
-                <i class="fab fa-facebook"></i>
-                <span>Facebook</span>
-              </div>
-            </label>
-
-            <label class="platform-option-modal">
-              <input type="checkbox" name="contact-platform" value="twitter" />
-              <div
-                class="platform-content"
-                style="display: flex; align-items: center"
-              >
-                <!-- Using the SVG inside the platform option for consistency -->
-                <span
-                  class="platform-icon"
-                  style="
-                    margin-right: 12px;
-                    display: flex;
-                    align-items: center;
-                    width: 20px;
-                  "
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
-                    fill="currentColor"
-                    viewBox="0 0 16 16"
-                  >
-                    <path
-                      d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865l8.875 11.633Z"
-                    />
-                  </svg>
-                </span>
-                <span>X (Twitter)</span>
-              </div>
-            </label>
-
-            <label class="platform-option-modal">
-              <input type="checkbox" name="contact-platform" value="youtube" />
-              <div class="platform-content">
-                <i class="fab fa-youtube"></i>
-                <span>YouTube</span>
-              </div>
-            </label>
-
-            <label class="platform-option-modal">
-              <input type="checkbox" name="contact-platform" value="email" />
-              <div class="platform-content">
-                <i class="fas fa-envelope"></i>
-                <span>Email</span>
-              </div>
-            </label>
-
-            <label class="platform-option-modal">
-              <input type="checkbox" name="contact-platform" value="phone" />
-              <div class="platform-content">
-                <i class="fas fa-phone"></i>
-                <span>Phone Call</span>
-              </div>
-            </label>
+      <!-- Contact -->
+      <section class="section-alt" id="contact" aria-labelledby="contact-title">
+        <div class="container">
+          <div class="section-header reveal">
+            <p class="eyebrow">Contact</p>
+            <h2 id="contact-title">Let's build something great</h2>
+            <p>Tell us about your project and we'll get back to you within one business day with next steps.</p>
           </div>
 
-          <div class="modal-actions">
-            <button class="btn btn-secondary" id="cancelSocial">Cancel</button>
-            <button class="btn btn-primary" id="confirmPlatforms">
-              <i class="fas fa-paper-plane"></i> Send via Selected Platforms
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+          <div class="contact-grid">
+            <div class="contact-aside reveal">
+              <div class="card">
+                <div class="contact-aside" style="gap: 22px">
+                  <div class="contact-item">
+                    <div class="card-icon"><i class="fas fa-phone" aria-hidden="true"></i></div>
+                    <div><h3>Call or WhatsApp</h3><a href="tel:+263787182780">+263 78 718 2780</a></div>
+                  </div>
+                  <div class="contact-item">
+                    <div class="card-icon"><i class="fas fa-envelope" aria-hidden="true"></i></div>
+                    <div><h3>Email</h3><a href="mailto:nashdigitechsolutions@gmail.com">nashdigitechsolutions@gmail.com</a></div>
+                  </div>
+                  <div class="contact-item">
+                    <div class="card-icon"><i class="fas fa-location-dot" aria-hidden="true"></i></div>
+                    <div><h3>Location</h3><a href="https://maps.google.com/?q=Victoria+Falls+Zimbabwe" target="_blank" rel="noopener noreferrer">Victoria Falls, Zimbabwe</a></div>
+                  </div>
+                </div>
+              </div>
 
-    <a
-      href="https://wa.me/263787182780?text=Hello%20Nash%20Digitech%20Solutions!%20I'm%20interested%20in%20your%20website%20design%20and%20development%20services.%20Can%20we%20discuss%20my%20project%20requirements?"
-      target="_blank"
-      class="whatsapp-float"
-      style="bottom: 100px; z-index: 999"
-    >
-      <i class="fab fa-whatsapp"></i>
-      <div class="whatsapp-tooltip">Chat with us on WhatsApp!</div>
-    </a>
+              <div class="card">
+                <h3 style="font-size: 1rem">Business hours <small style="color: var(--muted); font-weight: 500">(CAT, UTC+2)</small></h3>
+                <ul class="hours">
+                  <li><span>Monday – Friday</span><strong>8:00 – 18:00</strong></li>
+                  <li><span>Saturday</span><strong>9:00 – 13:00</strong></li>
+                  <li><span>Emergency support</span><strong>24/7</strong></li>
+                </ul>
+                <p id="openStatus" class="hint" style="margin-top: 12px"></p>
+              </div>
 
-    <!-- Chat Toggle Button (opens dropdown) -->
-    <button class="chat-toggle" id="chatToggle">
-      <i class="fas fa-comment-alt"></i>
-      <span class="chat-notification">1</span>
-    </button>
+              <div class="card">
+                <h3 style="font-size: 1rem">Follow us</h3>
+                <div class="social-row">
+                  <a href="https://wa.me/263787182780" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
+                  <a href="https://www.instagram.com/nashdigitechsolutions" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+                  <a href="https://www.facebook.com/share/195SwG8c2m/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+                  <a href="https://x.com/ianrikes" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)">
+                    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865l8.875 11.633Z" /></svg>
+                  </a>
+                  <a href="https://youtube.com/@nashdigitechsolutions" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fab fa-youtube" aria-hidden="true"></i></a>
+                </div>
+              </div>
+            </div>
 
-    <!-- Contact Dropdown (5 options) -->
-    <div class="contact-dropdown" id="contactDropdown">
-      <div class="dropdown-header">
-        <span>Contact us via</span>
-        <button id="closeDropdown"><i class="fas fa-times"></i></button>
-      </div>
-      <div class="dropdown-item" id="optionEmail">
-        <i class="fas fa-envelope"></i>
-        <span>Email</span>
-      </div>
-      <div class="dropdown-item" id="optionWhatsApp">
-        <i class="fab fa-whatsapp"></i>
-        <span>WhatsApp</span>
-      </div>
-      <div class="dropdown-item" id="optionLiveChat">
-        <i class="fas fa-comments"></i>
-        <span>Live Chat</span>
-      </div>
-      <div class="dropdown-item" id="optionFacebook">
-        <i class="fab fa-facebook-messenger"></i>
-        <span>Facebook</span>
-      </div>
-      <div class="dropdown-item" id="optionCall">
-        <i class="fas fa-phone-alt"></i>
-        <span>Call</span>
-      </div>
-    </div>
+            <div class="card form-card reveal d1">
+              <form id="contactForm" novalidate>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="name">Full name <span class="req" aria-hidden="true">*</span></label>
+                    <input class="input" type="text" id="name" name="name" autocomplete="name" maxlength="100" required />
+                  </div>
+                  <div class="field">
+                    <label for="email">Email <span class="req" aria-hidden="true">*</span></label>
+                    <input class="input" type="email" id="email" name="email" autocomplete="email" maxlength="200" required />
+                  </div>
+                </div>
 
-    <!-- Live Chat Panel (hidden by default) -->
-    <div class="live-chat" id="liveChat">
-      <div class="chat-header">
-        <div class="chat-title">
-          <i class="fas fa-comments"></i>
-          <span>Live Chat</span>
-        </div>
-        <button class="chat-close" id="chatClose">
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
-      <div class="chat-body">
-        <div class="chat-messages" id="chatMessages">
-          <div class="chat-message bot">
-            <div class="message-content">
-              <p>
-                Hello! 👋 I'm Nash, your virtual assistant. How can I help you
-                today?
-              </p>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="phone">Phone / WhatsApp</label>
+                    <input class="input" type="tel" id="phone" name="phone" autocomplete="tel" maxlength="30" placeholder="+263 …" />
+                  </div>
+                  <div class="field">
+                    <label for="service">Service <span class="req" aria-hidden="true">*</span></label>
+                    <select class="input" id="service" name="service" required>
+                      <option value="">Select a service</option>
+                      <option value="website-design">Website design (from $250)</option>
+                      <option value="mobile-app">Mobile app (from $500)</option>
+                      <option value="system-web">Web-based system (from $700)</option>
+                      <option value="system-non-web">Enterprise / desktop system (from $1,000)</option>
+                      <option value="creative-design">Creative design (from $75)</option>
+                      <option value="digital-marketing">Digital marketing &amp; support (from $100/mo)</option>
+                      <option value="ai-ml">AI &amp; machine learning</option>
+                      <option value="consulting">Technology consulting</option>
+                      <option value="training">Skills training</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="budget">Budget (USD)</label>
+                  <select class="input" id="budget" name="budget">
+                    <option value="">Select a range</option>
+                    <option value="under-250">Under $250</option>
+                    <option value="250-500">$250 – $500</option>
+                    <option value="500-1000">$500 – $1,000</option>
+                    <option value="1000-2500">$1,000 – $2,500</option>
+                    <option value="2500-plus">$2,500+</option>
+                    <option value="not-sure">Not sure yet</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="message">Project details <span class="req" aria-hidden="true">*</span></label>
+                  <textarea class="input" id="message" name="message" maxlength="4000" required placeholder="What are you looking to build? Any timeline or must-have features?"></textarea>
+                </div>
+
+                <div class="field">
+                  <span class="label" id="platformsLabel">How should we contact you?</span>
+                  <div class="pill-group" role="group" aria-labelledby="platformsLabel">
+                    <label class="pill"><input type="checkbox" name="platforms" value="email" checked /><i class="fas fa-envelope" aria-hidden="true"></i> Email</label>
+                    <label class="pill"><input type="checkbox" name="platforms" value="whatsapp" /><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp</label>
+                    <label class="pill"><input type="checkbox" name="platforms" value="phone" /><i class="fas fa-phone" aria-hidden="true"></i> Phone call</label>
+                  </div>
+                </div>
+
+                <div class="hp-field" aria-hidden="true">
+                  <label for="website">Leave this field empty</label>
+                  <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+                </div>
+
+                <label class="check">
+                  <input type="checkbox" id="privacyConsent" name="privacyConsent" required />
+                  <span>I agree that Nash Digitech Solutions may store and use these details to respond to my enquiry, as described in the <a href="privacy.html">Privacy Policy</a>. <span class="req" aria-hidden="true">*</span></span>
+                </label>
+                <label class="check">
+                  <input type="checkbox" id="newsletterOptIn" name="newsletterOptIn" />
+                  <span>Also send me the occasional newsletter (optional).</span>
+                </label>
+
+                <button type="submit" class="btn btn-primary btn-block" id="contactSubmit"><i class="fas fa-paper-plane" aria-hidden="true"></i> Send enquiry</button>
+                <div class="form-status" id="formStatus" role="status" tabindex="-1"></div>
+              </form>
             </div>
           </div>
         </div>
-        <div class="chat-input">
-          <input
-            type="text"
-            id="chatInput"
-            placeholder="Type your message..."
-          />
-          <button id="chatSend"><i class="fas fa-paper-plane"></i></button>
+      </section>
+    </main>
+
+    <!-- Review dialog -->
+    <dialog id="reviewDialog" aria-labelledby="reviewTitle">
+      <div class="dialog-head">
+        <h2 id="reviewTitle">Share your experience</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <form class="dialog-body" id="reviewForm" novalidate>
+        <div class="form-row">
+          <div class="field">
+            <label for="rName">Your name <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" id="rName" name="name" autocomplete="name" maxlength="80" required />
+          </div>
+          <div class="field">
+            <label for="rCountry">Country <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" id="rCountry" name="country" autocomplete="country-name" maxlength="60" required />
+          </div>
         </div>
+        <div class="field">
+          <label for="rPosition">Role / company</label>
+          <input class="input" id="rPosition" name="position" maxlength="100" placeholder="e.g. Owner, Safari Lodge" />
+        </div>
+        <div class="field">
+          <span class="label" id="ratingLabel">Rating <span class="req" aria-hidden="true">*</span></span>
+          <div class="star-input" role="radiogroup" aria-labelledby="ratingLabel">
+            <input type="radio" name="rating" id="star5" value="5" /><label for="star5" aria-label="5 stars"><i class="fas fa-star" aria-hidden="true"></i></label>
+            <input type="radio" name="rating" id="star4" value="4" /><label for="star4" aria-label="4 stars"><i class="fas fa-star" aria-hidden="true"></i></label>
+            <input type="radio" name="rating" id="star3" value="3" /><label for="star3" aria-label="3 stars"><i class="fas fa-star" aria-hidden="true"></i></label>
+            <input type="radio" name="rating" id="star2" value="2" /><label for="star2" aria-label="2 stars"><i class="fas fa-star" aria-hidden="true"></i></label>
+            <input type="radio" name="rating" id="star1" value="1" /><label for="star1" aria-label="1 star"><i class="fas fa-star" aria-hidden="true"></i></label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="rText">Your review <span class="req" aria-hidden="true">*</span></label>
+          <textarea class="input" id="rText" name="testimonial" rows="4" minlength="20" maxlength="1000" required></textarea>
+        </div>
+        <div class="field">
+          <label for="rEmail">Email <small style="color: var(--muted); font-weight: 400">(optional, never published)</small></label>
+          <input class="input" type="email" id="rEmail" name="email" autocomplete="email" maxlength="200" />
+          <p class="hint">Only used to verify you're a genuine client.</p>
+        </div>
+        <label class="check">
+          <input type="checkbox" name="publishConsent" required />
+          <span>I confirm this is my genuine experience and I consent to my name, role, country and review being published on this website. <span class="req" aria-hidden="true">*</span></span>
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Submit review</button>
+        <div class="form-status" id="reviewStatus" role="status"></div>
+      </form>
+    </dialog>
+
+    <!-- Floating actions -->
+    <div class="fab-stack">
+      <button class="back-to-top" id="backToTop" type="button" aria-label="Back to top">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+      </button>
+      <div class="fab-wrap">
+        <div class="fab-menu" id="fabMenu" role="menu" aria-label="Contact options">
+          <p>Talk to us</p>
+          <button type="button" role="menuitem" id="openChat"><i class="fas fa-robot" aria-hidden="true"></i> Ask our AI assistant</button>
+          <a role="menuitem" href="https://wa.me/263787182780?text=Hello%20Nash%20Digitech!%20I'd%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+          <a role="menuitem" href="https://m.me/61584904127188" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook-messenger" aria-hidden="true"></i> Messenger</a>
+          <a role="menuitem" href="mailto:nashdigitechsolutions@gmail.com"><i class="fas fa-envelope" aria-hidden="true"></i> Email</a>
+          <a role="menuitem" href="tel:+263787182780"><i class="fas fa-phone" aria-hidden="true"></i> Call us</a>
+        </div>
+        <button class="fab" id="fabToggle" type="button" aria-label="Contact options" aria-haspopup="menu" aria-expanded="false" aria-controls="fabMenu">
+          <i class="fas fa-comment-dots" aria-hidden="true"></i>
+          <span class="badge" aria-hidden="true"></span>
+        </button>
       </div>
     </div>
-    <!-- Back to Top Button -->
-    <a href="#home" class="back-to-top" id="backToTop">
-      <i class="fas fa-chevron-up"></i>
-    </a>
+
+    <!-- AI chat -->
+    <section class="chat-panel" id="chatPanel" role="dialog" aria-labelledby="chatTitle" aria-hidden="true">
+      <div class="chat-head">
+        <img src="logo-96.webp" alt="" width="38" height="38" />
+        <div><strong id="chatTitle">Nash AI assistant</strong><small>Usually replies instantly</small></div>
+        <button class="icon-btn" type="button" id="chatClose" aria-label="Close chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <p class="chat-disclaimer">AI-generated answers may be inaccurate — please confirm prices and details with our team. Don't share passwords or payment details. <a href="privacy.html#ai-assistant">How we handle chats</a></p>
+      <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+      <div class="quick-replies" id="quickReplies">
+        <button type="button">What services do you offer?</button>
+        <button type="button">How much is a website?</button>
+        <button type="button">How long does an app take?</button>
+      </div>
+      <form class="chat-form" id="chatForm">
+        <label for="chatInput" class="sr-only">Message</label>
+        <input id="chatInput" type="text" placeholder="Type your message…" maxlength="1000" autocomplete="off" />
+        <button type="submit" aria-label="Send message"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+      </form>
+    </section>
+
+    <!-- Privacy notice -->
+    <div class="consent" id="consent" role="region" aria-label="Privacy notice" hidden>
+      <h2><i class="fas fa-shield-halved" aria-hidden="true" style="color: var(--primary)"></i> Your privacy</h2>
+      <p>We don't use advertising or tracking cookies. We only store a few settings on your device (like your theme and this choice) so the site works properly. Read our <a href="privacy.html#cookies">Privacy Policy</a>.</p>
+      <div class="consent-actions">
+        <button class="btn btn-primary btn-sm" type="button" data-consent="accepted">Got it</button>
+        <a class="btn btn-ghost btn-sm" href="privacy.html#cookies">Learn more</a>
+      </div>
+    </div>
 
     <!-- Footer -->
-    <footer>
+    <footer class="site-footer">
       <div class="container">
-        <div class="footer-content">
-          <div class="footer-about">
-            <div class="footer-logo"><span>Nash</span>Digitech</div>
-            <p>
-              From Code to Cognition: Your Complete Technology Partner. We build
-              intelligent software, design compelling brands, and train the next
-              generation of tech leaders.
-            </p>
-            <div class="social-icons">
-              <a
-                href="https://www.facebook.com/share/195SwG8c2m/"
-                class="social-icon"
-                target="_blank"
-                ><i class="fab fa-facebook-f"></i
-              ></a>
-              <a
-                href="https://x.com/ianrikes"
-                class="social-icon"
-                target="_blank"
-                title="X (Twitter)"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  fill="currentColor"
-                  viewBox="0 0 16 16"
-                >
-                  <path
-                    d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865l8.875 11.633Z"
-                  />
-                </svg>
-              </a>
-              <a
-                href="https://www.instagram.com/nashdigitechsolutions?igsh=MWc4a2hheHNsbnliMg=="
-                class="social-icon"
-                target="_blank"
-                ><i class="fab fa-instagram"></i
-              ></a>
-              <a
-                href="https://youtube.com/@nashdigitechsolutions?si=tGFhf5Xv-qzIu2fU"
-                class="social-icon"
-                target="_blank"
-                ><i class="fab fa-youtube"></i
-              ></a>
-              <a
-                href="mailto:nashdigitechsolutions@gmail.com"
-                class="social-icon"
-                target="_blank"
-                ><i class="fas fa-envelope"></i
-              ></a>
+        <div class="footer-grid">
+          <div>
+            <a href="#home" class="logo"><img src="logo-96.webp" alt="" width="38" height="38" loading="lazy" /><span class="logo-text"><span>Nash</span> Digitech</span></a>
+            <p>From code to cognition: websites, apps, business systems and AI built in Victoria Falls, Zimbabwe for businesses everywhere.</p>
+            <div class="social-row">
+              <a href="https://www.facebook.com/share/195SwG8c2m/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+              <a href="https://www.instagram.com/nashdigitechsolutions" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+              <a href="https://x.com/ianrikes" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865l8.875 11.633Z" /></svg></a>
+              <a href="https://youtube.com/@nashdigitechsolutions" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fab fa-youtube" aria-hidden="true"></i></a>
             </div>
           </div>
-
-          <div class="footer-links">
-            <h3>Quick Links</h3>
+          <div>
+            <h3>Company</h3>
             <ul>
-              <li><a href="#home">Home</a></li>
-              <li><a href="#pillars">Our Pillars</a></li>
-              <li><a href="#portfolio">Portfolio</a></li>
-              <li><a href="#services">Services</a></li>
-              <li><a href="#testimonials">Testimonials</a></li>
-              <li><a href="#contact">Contact</a></li>
+              <li><a href="#pillars">What we do</a></li>
+              <li><a href="#process">Our process</a></li>
+              <li><a href="#work">Featured work</a></li>
+              <li><a href="#testimonials">Reviews</a></li>
+              <li><a href="faq.html">FAQ</a></li>
             </ul>
           </div>
-
-          <div class="footer-services">
-            <h3>Our Services</h3>
+          <div>
+            <h3>Services</h3>
             <ul>
-              <li><a href="#services">Website Design</a></li>
-              <li><a href="#services">Web Development</a></li>
-              <li><a href="#services">Mobile Apps</a></li>
-              <li><a href="#services">AI & Machine Learning</a></li>
-              <li><a href="#services">Digital Marketing</a></li>
-              <li><a href="#services">IT Consulting</a></li>
+              <li><a href="#services">Website design</a></li>
+              <li><a href="#services">Mobile apps</a></li>
+              <li><a href="#services">Business systems</a></li>
+              <li><a href="#pillars">AI &amp; automation</a></li>
+              <li><a href="#estimate">Cost estimator</a></li>
             </ul>
           </div>
-
-          <div class="footer-contact">
-            <h3>Contact Info</h3>
-            <p>
-              <i class="fas fa-envelope"></i>
-              <a href="mailto:nashdigitechsolutions@gmail.com"
-                >nashdigitechsolutions@gmail.com</a
-              >
-            </p>
-            <p>
-              <i class="fas fa-phone"></i>
-              <a href="tel:+263787182780">+263 78 718 2780</a>
-            </p>
-            <p>
-              <i class="fas fa-map-marker-alt"></i>
-              <a
-                href="https://maps.google.com/?q=Victoria+Falls+Zimbabwe"
-                target="_blank"
-                >Victoria Falls, Zimbabwe</a
-              >
-            </p>
-            <p><i class="fas fa-clock"></i> 24/7 Support Available</p>
+          <div>
+            <h3>Get in touch</h3>
+            <ul class="footer-contact">
+              <li><i class="fas fa-phone" aria-hidden="true"></i><a href="tel:+263787182780">+263 78 718 2780</a></li>
+              <li><i class="fas fa-envelope" aria-hidden="true"></i><a href="mailto:nashdigitechsolutions@gmail.com">nashdigitechsolutions@gmail.com</a></li>
+              <li><i class="fas fa-location-dot" aria-hidden="true"></i><span>Victoria Falls, Zimbabwe</span></li>
+            </ul>
           </div>
         </div>
-
         <div class="footer-bottom">
-          <p>
-            &copy; <span id="currentYear"></span> Nash Digitech Solutions. All
-            Rights Reserved. | Web, App, AI, Robotics, Design, & Training
-          </p>
-          <div class="footer-extra">
-            <a href="privacy.html">Privacy Policy</a> |
-            <a href="terms.html">Terms of Service</a> |
+          <p style="margin: 0">&copy; <span data-year>2026</span> Nash Digitech Solutions. All rights reserved.</p>
+          <nav aria-label="Legal">
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Service</a>
             <a href="faq.html">FAQ</a>
-          </div>
+            <button class="link-btn" type="button" id="privacySettings">Privacy settings</button>
+          </nav>
         </div>
       </div>
     </footer>
 
-    <!-- Scripts -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
-    <script src="https://smtpjs.com/v3/smtp.js"></script>
     <script type="module" src="script.js"></script>
-  </body>
-</html>
-<!doctype html>
-<html lang="en">
-  <head>
-    <style>
-      /* Cookie Banner Styles */
-      .cookie-banner {
-        position: fixed;
-        bottom: -100%; /* Hidden by default */
-        left: 0;
-        right: 0;
-        background: #2c3e50;
-        color: white;
-        padding: 20px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        z-index: 9999;
-        box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
-        transition: bottom 0.5s ease-in-out;
-      }
-
-      .cookie-banner.show {
-        bottom: 0;
-      }
-
-      .cookie-content {
-        max-width: 1000px;
-        margin-bottom: 15px;
-      }
-
-      .cookie-content p {
-        margin: 0;
-        font-size: 14px;
-        line-height: 1.5;
-      }
-
-      .cookie-buttons {
-        display: flex;
-        gap: 10px;
-      }
-
-      .cookie-btn {
-        padding: 10px 25px;
-        border-radius: 5px;
-        border: none;
-        cursor: pointer;
-        font-weight: bold;
-        transition: 0.3s;
-      }
-
-      .btn-accept {
-        background: #3498db;
-        color: white;
-      }
-
-      .btn-decline {
-        background: transparent;
-        border: 1px solid #bdc3c7;
-        color: #bdc3c7;
-      }
-
-      .cookie-btn:hover {
-        opacity: 0.8;
-        transform: translateY(-2px);
-      }
-
-      @media (min-width: 768px) {
-        .cookie-banner {
-          flex-direction: row;
-          text-align: left;
-          justify-content: space-between;
-          padding: 15px 50px;
-        }
-        .cookie-content {
-          margin-bottom: 0;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <!-- Cookie Banner HTML -->
-    <div id="cookieBanner" class="cookie-banner">
-      <div class="cookie-content">
-        <p>
-          We use cookies to enhance your experience, serve personalized ads or
-          content, and analyze our traffic. By clicking "Accept All", you
-          consent to our use of cookies.
-        </p>
-      </div>
-      <div class="cookie-buttons">
-        <button
-          class="cookie-btn btn-decline"
-          onclick="closeBanner('declined')"
-        >
-          Decline
-        </button>
-        <button class="cookie-btn btn-accept" onclick="closeBanner('accepted')">
-          Accept All
-        </button>
-      </div>
-    </div>
-
-    <script>
-      // Check if user has already made a choice
-      window.onload = function () {
-        const cookieChoice = localStorage.getItem("nash_cookie_consent");
-        if (!cookieChoice) {
-          // Show banner after a slight delay
-          setTimeout(() => {
-            document.getElementById("cookieBanner").classList.add("show");
-          }, 1000);
-        }
-      };
-
-      function closeBanner(choice) {
-        // Save choice to localStorage (lasts until cleared)
-        localStorage.setItem("nash_cookie_consent", choice);
-
-        // Hide the banner
-        document.getElementById("cookieBanner").classList.remove("show");
-
-        console.log("User " + choice + " cookies.");
-      }
-    </script>
   </body>
 </html>

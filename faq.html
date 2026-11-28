@@ -1,328 +1,283 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FAQ – Nash Digitech Solutions</title>
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    :root {
-      --primary: #1a3b5d;
-      --primary-light: #2c4e73;
-      --accent: #c44536;
-      --bg-light: #f9fafc;
-      --text-dark: #1e293b;
-      --text-muted: #475569;
-      --border: #e2e8f0;
-      --white: #ffffff;
-      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
-    }
-
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: var(--bg-light);
-      color: var(--text-dark);
-      line-height: 1.7;
-      padding: 2rem 1.5rem;
-      min-height: 100vh;
-    }
-
-    .container {
-      max-width: 1000px;
-      margin: 0 auto;
-      background-color: var(--white);
-      border-radius: 32px;
-      box-shadow: var(--shadow);
-      padding: 3rem 2.5rem;
-      border: 1px solid var(--border);
-    }
-
-    h1 {
-      font-size: 2.5rem;
-      font-weight: 700;
-      color: var(--primary);
-      margin-bottom: 0.5rem;
-      letter-spacing: -0.02em;
-    }
-
-    .subhead {
-      font-size: 1.1rem;
-      color: var(--text-muted);
-      margin-bottom: 2.5rem;
-      padding-bottom: 1rem;
-      border-bottom: 2px solid var(--accent);
-    }
-
-    .faq-item {
-      margin-bottom: 1rem;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      transition: all 0.2s ease;
-    }
-
-    .faq-item:hover {
-      border-color: var(--primary-light);
-      box-shadow: var(--shadow);
-    }
-
-    .faq-question {
-      background-color: var(--white);
-      padding: 1.2rem 1.8rem;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 600;
-      color: var(--primary);
-      transition: background-color 0.2s;
-    }
-
-    .faq-question:hover {
-      background-color: #f8fafc;
-    }
-
-    .faq-question i {
-      color: var(--accent);
-      transition: transform 0.3s ease;
-    }
-
-    .faq-answer {
-      max-height: 0;
-      padding: 0 1.8rem;
-      background-color: #f9fafc;
-      overflow: hidden;
-      transition: max-height 0.4s ease, padding 0.3s ease;
-      border-top: 0 solid var(--border);
-    }
-
-    .faq-answer p {
-      margin: 1.5rem 0;
-      color: var(--text-dark);
-    }
-
-    .faq-item.active .faq-answer {
-      max-height: 300px; /* enough for typical answers */
-      padding: 0 1.8rem;
-      border-top-width: 1px;
-    }
-
-    .faq-item.active .faq-question i {
-      transform: rotate(180deg);
-    }
-
-    .footer-note {
-      margin-top: 3rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--border);
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      text-align: center;
-    }
-
-    /* WhatsApp Floating Button */
-    .whatsapp-float {
-      position: fixed;
-      bottom: 30px;
-      right: 30px;
-      width: 70px;
-      height: 70px;
-      background-color: #25D366;
-      color: white;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2rem;
-      box-shadow: 0 5px 20px rgba(37, 211, 102, 0.4);
-      z-index: 999;
-      transition: all 0.3s ease;
-      animation: pulse 2s infinite;
-      text-decoration: none;
-    }
-
-    .whatsapp-float:hover {
-      background-color: #128C7E;
-      transform: scale(1.1);
-      box-shadow: 0 8px 25px rgba(37, 211, 102, 0.6);
-    }
-
-    .whatsapp-tooltip {
-      position: absolute;
-      right: 80px;
-      background-color: var(--primary);
-      color: white;
-      padding: 10px 15px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      white-space: nowrap;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      pointer-events: none;
-    }
-
-    .whatsapp-float:hover .whatsapp-tooltip {
-      opacity: 1;
-    }
-
-    @keyframes pulse {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.05); }
-      100% { transform: scale(1); }
-    }
-
-    @media (max-width: 600px) {
-      .container { padding: 2rem 1.5rem; }
-      h1 { font-size: 2rem; }
-      .whatsapp-float {
-        width: 56px;
-        height: 56px;
-        font-size: 1.6rem;
-        bottom: 20px;
-        right: 20px;
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0gXzAnsIemLGyMol4yzL2BPxE0cPce6olQZPLdsfpow=' https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data:; connect-src 'self' https://nashdigitechsolutions-backend.onrender.com https://generativelanguage.googleapis.com https://esm.sh; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <script>
+      (function () {
+        var d = document.documentElement;
+        d.classList.remove("no-js");
+        try {
+          var t = localStorage.getItem("nash_theme");
+          if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          d.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+    <title>FAQ | Nash Digitech Solutions</title>
+    <meta name="description" content="Answers about pricing, timelines, deposits, ownership, support and technologies at Nash Digitech Solutions." />
+    <meta name="theme-color" content="#0f1b4d" />
+    <link rel="canonical" href="https://nashdigitechsolutions.co.zw/faq.html" />
+    <meta property="og:site_name" content="Nash Digitech Solutions" />
+    <meta property="og:title" content="FAQ | Nash Digitech Solutions" />
+    <meta property="og:description" content="Answers about pricing, timelines, deposits, ownership, support and technologies at Nash Digitech Solutions." />
+    <meta property="og:image" content="https://nashdigitechsolutions.co.zw/og-image.jpg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-120x120.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What services does Nash Digitech offer?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We offer website design and development, mobile apps (iOS and Android), custom business software, AI and machine learning solutions, branding and UI/UX design, and digital marketing. We also provide tech training for individuals and teams."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much does a website cost?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Professional websites start at $250. Web-based systems such as online stores, portals and booking platforms start at $700, and enterprise systems from $1,000. Every project is different — try the estimator on our home page for a ballpark, and we'll give you a fixed written quote after a free consultation."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How long does it take to build a website?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A standard business website typically takes 2–4 weeks. More complex projects (e-commerce, custom platforms, apps) take 6–12 weeks depending on scope and how quickly content and feedback come through. You'll get a timeline before we start."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do you require a deposit?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. A 50% non-refundable deposit secures your slot and starts work. The balance is due on completion and before final delivery."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will I own the source code and designs?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. After full payment, you own the final deliverables (code and design files). We may show the work in our portfolio unless you ask us not to."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do you offer ongoing maintenance and support?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Monthly maintenance and marketing packages start at $100/month and include security updates, backups, content changes and priority support. One-off fixes are also available."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What technologies do you work with?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Modern, proven stacks: HTML, CSS and JavaScript, React and React Native, Node.js, Swift, Kotlin, C#/.NET, PHP, WordPress, MongoDB and SQL databases, plus generative AI platforms for chatbots and automation."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are you based in Zimbabwe? Do you work with international clients?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, we're based in Victoria Falls, Zimbabwe, and we work with clients across Africa and worldwide via email, WhatsApp and video calls. We're flexible with time zones."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do you handle my data?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We only use the information you send us to respond and deliver your project, we never sell it, and you can ask us to see or delete it at any time. See our Privacy Policy for details."
       }
     }
-  </style>
-</head>
-<body>
-  <!-- WhatsApp Floating Button -->
-  <a href="https://wa.me/263787182780?text=Hello%20Nash%20Digitech%20Solutions!%20I%20have%20a%20question%20from%20your%20FAQ%20page." 
-     target="_blank" 
-     class="whatsapp-float">
-    <i class="fab fa-whatsapp"></i>
-    <div class="whatsapp-tooltip">Chat with us on WhatsApp!</div>
-  </a>
-
-  <div class="container">
-    <h1>Frequently Asked Questions</h1>
-    <div class="subhead">Find quick answers about our services, process, and pricing.</div>
-
-    <div class="faq-list">
-      <!-- FAQ Item 1 -->
-      <div class="faq-item">
-        <div class="faq-question">
-          <span>What services does Nash Digitech offer?</span>
-          <i class="fas fa-chevron-down"></i>
-        </div>
-        <div class="faq-answer">
-          <p>We offer a full range of digital solutions: website design & development, mobile apps (iOS/Android), custom software systems, AI & machine learning, branding & UI/UX design, and digital marketing. We also provide tech training for individuals and teams.</p>
-        </div>
-      </div>
-
-      <!-- FAQ Item 2 -->
-      <div class="faq-item">
-        <div class="faq-question">
-          <span>How much does a website cost?</span>
-          <i class="fas fa-chevron-down"></i>
-        </div>
-        <div class="faq-answer">
-          <p>Our website design starts at $500 for a basic informational site. Complex e‑commerce or custom web applications range from $1,000 to $10,000+. Every project is unique – we’ll provide a detailed quote after understanding your requirements.</p>
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header solid" id="header">
+      <div class="container navbar">
+        <a href="/" class="logo" aria-label="Nash Digitech Solutions — home">
+          <picture><source srcset="/logo-96.webp" type="image/webp" /><img src="/logo-96.png" alt="" width="38" height="38" /></picture>
+          <span class="logo-text"><span>Nash</span> Digitech</span>
+        </a>
+        <nav aria-label="Primary">
+          <ul class="nav-menu">
+            <li><a href="/#services">Services</a></li>
+            <li><a href="/#work">Work</a></li>
+            <li><a href="/#estimate">Pricing</a></li>
+            <li><a href="/faq.html" class="active" aria-current="page">FAQ</a></li>
+          </ul>
+        </nav>
+        <div class="nav-actions">
+          <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+          <a href="/#contact" class="btn btn-primary btn-sm nav-cta">Start a project</a>
+          <button class="icon-btn hamburger" id="menuOpen" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
         </div>
       </div>
+    </header>
+    <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu">
+      <div class="drawer-header">
+        <span class="logo"><span>Nash</span> Digitech</span>
+        <button class="icon-btn" id="menuClose" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <nav class="drawer-nav" aria-label="Mobile">
+        <a href="/"><i class="fas fa-house" aria-hidden="true"></i> Home</a>
+        <a href="/#services"><i class="fas fa-layer-group" aria-hidden="true"></i> Services</a>
+        <a href="/#estimate"><i class="fas fa-calculator" aria-hidden="true"></i> Pricing estimator</a>
+        <a href="/faq.html"><i class="fas fa-circle-question" aria-hidden="true"></i> FAQ</a>
+        <a href="/#contact"><i class="fas fa-envelope" aria-hidden="true"></i> Contact</a>
+      </nav>
+      <div class="drawer-footer">
+        <p><i class="fas fa-phone" aria-hidden="true"></i><a href="tel:+263787182780">+263 78 718 2780</a></p>
+        <p><i class="fas fa-envelope" aria-hidden="true"></i><a href="mailto:nashdigitechsolutions@gmail.com">nashdigitechsolutions@gmail.com</a></p>
+      </div>
+    </div>
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
-      <!-- FAQ Item 3 -->
-      <div class="faq-item">
-        <div class="faq-question">
-          <span>How long does it take to build a website?</span>
-          <i class="fas fa-chevron-down"></i>
-        </div>
-        <div class="faq-answer">
-          <p>A standard brochure website typically takes 2–4 weeks. More complex projects (e‑commerce, custom platforms) can take 6–12 weeks, depending on scope and feedback speed. We’ll give you a timeline estimate before starting.</p>
+    <main id="main">
+      <div class="page-hero">
+        <div class="container">
+          <p class="breadcrumb"><a href="/">Home</a> / FAQ</p>
+          <h1>Frequently asked questions</h1>
+          <p>Quick answers about our services, process and pricing.</p>
         </div>
       </div>
+      <article class="prose">
 
-      <!-- FAQ Item 4 -->
-      <div class="faq-item">
-        <div class="faq-question">
-          <span>Do you require a deposit?</span>
-          <i class="fas fa-chevron-down"></i>
+        <div class="faq-list">
+          <details open>
+            <summary>What services does Nash Digitech offer?</summary>
+            <p>We offer website design and development, mobile apps (iOS and Android), custom business software, AI and machine learning solutions, branding and UI/UX design, and digital marketing. We also provide tech training for individuals and teams.</p>
+          </details>
+          <details>
+            <summary>How much does a website cost?</summary>
+            <p>Professional websites start at $250. Web-based systems such as online stores, portals and booking platforms start at $700, and enterprise systems from $1,000. Every project is different — try the estimator on our home page for a ballpark, and we'll give you a fixed written quote after a free consultation.</p>
+          </details>
+          <details>
+            <summary>How long does it take to build a website?</summary>
+            <p>A standard business website typically takes 2–4 weeks. More complex projects (e-commerce, custom platforms, apps) take 6–12 weeks depending on scope and how quickly content and feedback come through. You'll get a timeline before we start.</p>
+          </details>
+          <details>
+            <summary>Do you require a deposit?</summary>
+            <p>Yes. A 50% non-refundable deposit secures your slot and starts work. The balance is due on completion and before final delivery.</p>
+          </details>
+          <details>
+            <summary>Will I own the source code and designs?</summary>
+            <p>Yes. After full payment, you own the final deliverables (code and design files). We may show the work in our portfolio unless you ask us not to.</p>
+          </details>
+          <details>
+            <summary>Do you offer ongoing maintenance and support?</summary>
+            <p>Yes. Monthly maintenance and marketing packages start at $100/month and include security updates, backups, content changes and priority support. One-off fixes are also available.</p>
+          </details>
+          <details>
+            <summary>What technologies do you work with?</summary>
+            <p>Modern, proven stacks: HTML, CSS and JavaScript, React and React Native, Node.js, Swift, Kotlin, C#/.NET, PHP, WordPress, MongoDB and SQL databases, plus generative AI platforms for chatbots and automation.</p>
+          </details>
+          <details>
+            <summary>Are you based in Zimbabwe? Do you work with international clients?</summary>
+            <p>Yes, we're based in Victoria Falls, Zimbabwe, and we work with clients across Africa and worldwide via email, WhatsApp and video calls. We're flexible with time zones.</p>
+          </details>
+          <details>
+            <summary>How do you handle my data?</summary>
+            <p>We only use the information you send us to respond and deliver your project, we never sell it, and you can ask us to see or delete it at any time. See our <a href="/privacy.html">Privacy Policy</a> for details.</p>
+          </details>
         </div>
-        <div class="faq-answer">
-          <p>Yes, we ask for a 50% non‑refundable deposit to begin work. The remaining balance is due upon completion and before final delivery. This is standard practice in the industry and secures your slot in our schedule.</p>
+        <div class="callout" style="margin-top: 40px">
+          <p><strong>Still have a question?</strong> <a href="/#contact">Send us a message</a> or <a href="https://wa.me/263787182780" target="_blank" rel="noopener noreferrer">chat on WhatsApp</a> — we usually reply within a few hours during business hours.</p>
         </div>
-      </div>
 
-      <!-- FAQ Item 5 -->
-      <div class="faq-item">
-        <div class="faq-question">
-          <span>Will I own the source code / design?</span>
-          <i class="fas fa-chevron-down"></i>
-        </div>
-        <div class="faq-answer">
-          <p>Absolutely. After full payment, you own the final deliverables (code, design files). We only retain the right to showcase the work in our portfolio unless we agree otherwise.</p>
-        </div>
-      </div>
+      </article>
+    </main>
 
-      <!-- FAQ Item 6 -->
-      <div class="faq-item">
-        <div class="faq-question">
-          <span>Do you offer ongoing maintenance and support?</span>
-          <i class="fas fa-chevron-down"></i>
-        </div>
-        <div class="faq-answer">
-          <p>Yes. We offer monthly maintenance packages (starting at $100/month) that include security updates, backups, content changes, and priority support. You can also request one‑off fixes as needed.</p>
-        </div>
-      </div>
-
-      <!-- FAQ Item 7 -->
-      <div class="faq-item">
-        <div class="faq-question">
-          <span>What technologies do you specialize in?</span>
-          <i class="fas fa-chevron-down"></i>
-        </div>
-        <div class="faq-answer">
-          <p>We’re fluent in modern stacks: HTML5/CSS3/JavaScript, React, Vue, Node.js, Python (Django/Flask), PHP (Laravel), WordPress, Shopify, and mobile with Flutter / React Native. For AI/ML we use TensorFlow, PyTorch, and cloud platforms.</p>
-        </div>
-      </div>
-
-      <!-- FAQ Item 8 -->
-      <div class="faq-item">
-        <div class="faq-question">
-          <span>Are you based in Zimbabwe? Do you work with international clients?</span>
-          <i class="fas fa-chevron-down"></i>
-        </div>
-        <div class="faq-answer">
-          <p>Yes, our headquarters are in Victoria Falls, Zimbabwe. We happily serve clients worldwide – most communication is via email, WhatsApp, and video calls. Time zone differences are managed flexibly.</p>
-        </div>
+    <div class="consent" id="consent" role="region" aria-label="Privacy notice" hidden>
+      <h2>Your privacy</h2>
+      <p>We don't use advertising or tracking cookies. We only store a few settings on your device (like your theme and this choice) so the site works properly. Read our <a href="/privacy.html#cookies">Privacy Policy</a>.</p>
+      <div class="consent-actions">
+        <button class="btn btn-primary btn-sm" type="button" data-consent="accepted">Got it</button>
+        <a class="btn btn-ghost btn-sm" href="/privacy.html#cookies">Learn more</a>
       </div>
     </div>
 
-    <div class="footer-note">
-      <p>© <span id="currentYear"></span> Nash Digitech Solutions. All rights reserved. <a href="index.html">Return to Home</a></p>
-    </div>
-  </div>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a href="/" class="logo"><img src="logo-96.webp" alt="" width="38" height="38" loading="lazy" /><span class="logo-text"><span>Nash</span> Digitech</span></a>
+            <p>From code to cognition: websites, apps, business systems and AI built in Victoria Falls, Zimbabwe for businesses everywhere.</p>
+            <div class="social-row">
+              <a href="https://www.facebook.com/share/195SwG8c2m/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+              <a href="https://www.instagram.com/nashdigitechsolutions" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+              <a href="https://x.com/ianrikes" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865l8.875 11.633Z" /></svg></a>
+              <a href="https://youtube.com/@nashdigitechsolutions" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fab fa-youtube" aria-hidden="true"></i></a>
+            </div>
+          </div>
+          <div>
+            <h3>Company</h3>
+            <ul>
+              <li><a href="/#pillars">What we do</a></li>
+              <li><a href="/#process">Our process</a></li>
+              <li><a href="/#work">Featured work</a></li>
+              <li><a href="/#testimonials">Reviews</a></li>
+              <li><a href="faq.html">FAQ</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Services</h3>
+            <ul>
+              <li><a href="/#services">Website design</a></li>
+              <li><a href="/#services">Mobile apps</a></li>
+              <li><a href="/#services">Business systems</a></li>
+              <li><a href="/#pillars">AI &amp; automation</a></li>
+              <li><a href="/#estimate">Cost estimator</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Get in touch</h3>
+            <ul class="footer-contact">
+              <li><i class="fas fa-phone" aria-hidden="true"></i><a href="tel:+263787182780">+263 78 718 2780</a></li>
+              <li><i class="fas fa-envelope" aria-hidden="true"></i><a href="mailto:nashdigitechsolutions@gmail.com">nashdigitechsolutions@gmail.com</a></li>
+              <li><i class="fas fa-location-dot" aria-hidden="true"></i><span>Victoria Falls, Zimbabwe</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p style="margin: 0">&copy; <span data-year>2026</span> Nash Digitech Solutions. All rights reserved.</p>
+          <nav aria-label="Legal">
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Service</a>
+            <a href="faq.html">FAQ</a>
+            <button class="link-btn" type="button" id="privacySettings">Privacy settings</button>
+          </nav>
+        </div>
+      </div>
+    </footer>
 
-  <script>
-    // Accordion functionality
-    document.querySelectorAll('.faq-question').forEach(question => {
-      question.addEventListener('click', () => {
-        const item = question.parentElement;
-        const isActive = item.classList.contains('active');
-        
-        // Optional: close others (if you want only one open at a time)
-        document.querySelectorAll('.faq-item').forEach(otherItem => {
-          if (otherItem !== item) otherItem.classList.remove('active');
-        });
-        
-        // Toggle current
-        if (!isActive) {
-          item.classList.add('active');
-        } else {
-          item.classList.remove('active');
-        }
-      });
-    });
-
-    // Set current year in footer
-    document.getElementById('currentYear').textContent = new Date().getFullYear();
-  </script>
-</body>
+    <script type="module" src="/script.js"></script>
+  </body>
 </html>

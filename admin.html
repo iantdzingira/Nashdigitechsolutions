@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="robots" content="noindex, nofollow">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nash Digitech | Admin Control</title>
     <style>
@@ -268,25 +269,18 @@
             
             <form id="loginForm" class="login-form">
                 <div class="form-group">
-                    <label for="adminEmail">Admin Email</label>
-                    <input type="email" id="adminEmail" required 
-                           placeholder="abc123@def.com" autocomplete="username">
+                    <label for="adminKey">Admin key</label>
+                    <input type="password" id="adminKey" required
+                           placeholder="Enter the admin key" autocomplete="current-password">
                 </div>
-                
-                <div class="form-group">
-                    <label for="adminPassword">Password</label>
-                    <input type="password" id="adminPassword" required 
-                           placeholder="Enter your password" autocomplete="current-password">
-                </div>
-                
+
                 <button type="submit" class="btn-login" id="loginButton">
                     <span id="loginText">Login to Dashboard</span>
-                    <span id="loginSpinner" class="loading-spinner hide"></span>
                 </button>
-                
+
                 <div class="security-note">
-                    <strong>⚠️ Security Notice:</strong> This panel is for authorized personnel only. 
-                    All access attempts are logged.
+                    <strong>⚠️ Security Notice:</strong> This panel is for authorized personnel only.
+                    The key is verified by the server and kept only for this browser tab.
                 </div>
             </form>
             
@@ -303,12 +297,12 @@
             <small style="opacity: 0.7;">Project & Testimonial Management</small>
         </div>
         <div>
-            <button class="btn btn-refresh" id="refreshBtn" onclick="loadData()">🔄 Refresh</button>
-            <button class="btn btn-logout" onclick="logout()">Logout</button>
+            <button class="btn btn-refresh" id="refreshBtn" >🔄 Refresh</button>
+            <button class="btn btn-logout" id="logoutBtn">Logout</button>
         </div>
     </header>
     
-    <div class="container" id="mainContainer" class="hide">
+    <div class="container hide" id="mainContainer">
         <div id="api-status"></div>
 
         <section id="testimonials">
@@ -355,323 +349,178 @@
     </div>
     
     <script>
-        // ==================== CONFIGURATION ====================
-        // Update these with your actual credentials from .env
-        const ADMIN_CREDENTIALS = {
-            EMAIL: "admin@nashdigitech.com",
-            PASSWORD: "rikes123",
-            SECRET_KEY: "rikes123"
-        };
+        // Auth is enforced by the server: the key you enter is sent as `x-admin-key`
+        // and must match the ADMIN_KEY environment variable on Render.
+        const API_ROOT = 'https://nashdigitechsolutions-backend.onrender.com';
+        const API_BASE = API_ROOT + '/api/admin';
+        const SESSION_MS = 8 * 60 * 60 * 1000;
+        const $ = (id) => document.getElementById(id);
 
-        const API_BASE = 'https://nashdigitechsolutions-backend.onrender.com/api/admin';
-        const HEALTH_CHECK = 'https://nashdigitechsolutions-backend.onrender.com/api';
+        function esc(v) {
+            return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
 
-        // ==================== LOGIN SYSTEM ====================
         function showLogin() {
-            document.getElementById('loginOverlay').classList.remove('hide');
-            document.getElementById('mainHeader').classList.add('hide');
-            document.getElementById('mainContainer').classList.add('hide');
+            $('loginOverlay').classList.remove('hide');
+            $('mainHeader').classList.add('hide');
+            $('mainContainer').classList.add('hide');
+            $('adminKey').focus();
         }
-
         function hideLogin() {
-            document.getElementById('loginOverlay').classList.add('hide');
-            document.getElementById('mainHeader').classList.remove('hide');
-            document.getElementById('mainContainer').classList.remove('hide');
+            $('loginOverlay').classList.add('hide');
+            $('mainHeader').classList.remove('hide');
+            $('mainContainer').classList.remove('hide');
         }
-
         function showLoginError(message) {
-            const errorDiv = document.getElementById('loginError');
-            errorDiv.textContent = message;
-            errorDiv.style.display = 'block';
-            
-            setTimeout(() => {
-                errorDiv.style.display = 'none';
-            }, 5000);
+            const d = $('loginError');
+            d.textContent = message;
+            d.style.display = 'block';
+            setTimeout(() => { d.style.display = 'none'; }, 6000);
+        }
+        function showStatus(msg, type) {
+            const s = $('api-status');
+            s.style.display = 'block';
+            s.textContent = msg;
+            s.style.backgroundColor = type === 'error' ? '#f8d7da' : (type === 'info' ? '#e3f2fd' : '#d4edda');
+            s.style.color = type === 'error' ? '#721c24' : (type === 'info' ? '#0d47a1' : '#155724');
         }
 
-        async function handleLogin(event) {
-            event.preventDefault();
-            
-            const email = document.getElementById('adminEmail').value;
-            const password = document.getElementById('adminPassword').value;
-            const loginBtn = document.getElementById('loginButton');
-            const loginText = document.getElementById('loginText');
-            const loginSpinner = document.getElementById('loginSpinner');
-            
-            // Show loading state
-            loginBtn.disabled = true;
-            loginText.textContent = 'Authenticating...';
-            loginSpinner.classList.remove('hide');
-            
-            // Add artificial delay to prevent brute force
-            await new Promise(resolve => setTimeout(resolve, 1000));
-            
-            // Validate credentials
-            if (email === ADMIN_CREDENTIALS.EMAIL && password === ADMIN_CREDENTIALS.PASSWORD) {
-                // Store session
-                sessionStorage.setItem('nash_admin_key', ADMIN_CREDENTIALS.SECRET_KEY);
-                sessionStorage.setItem('admin_logged_in', 'true');
-                sessionStorage.setItem('login_time', Date.now());
-                
-                // Hide login and show dashboard
+        function getAdminKey() {
+            const key = sessionStorage.getItem('nash_admin_key');
+            const at = Number(sessionStorage.getItem('login_time') || 0);
+            if (!key || Date.now() - at > SESSION_MS) { logout(); return null; }
+            return key;
+        }
+
+        async function api(path, opts = {}) {
+            const key = getAdminKey();
+            if (!key) throw new Error('Not logged in');
+            const res = await fetch(API_BASE + path, {
+                ...opts,
+                headers: { 'Content-Type': 'application/json', 'x-admin-key': key, ...(opts.headers || {}) },
+            });
+            if (res.status === 401) { logout(); showLoginError('Invalid or expired admin key.'); throw new Error('Unauthorized'); }
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.message || ('HTTP ' + res.status));
+            return data;
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const key = $('adminKey').value.trim();
+            const btn = $('loginButton');
+            if (!key) return;
+            btn.disabled = true;
+            $('loginText').textContent = 'Verifying… (server may take a minute to wake)';
+            try {
+                const res = await fetch(API_BASE + '/verify', { headers: { 'x-admin-key': key } });
+                if (res.status === 401) throw new Error('Invalid admin key.');
+                if (res.status === 503) throw new Error('Admin API is not configured: set ADMIN_KEY on the server.');
+                if (!res.ok) throw new Error('Server error (' + res.status + ').');
+                sessionStorage.setItem('nash_admin_key', key);
+                sessionStorage.setItem('login_time', String(Date.now()));
+                $('adminKey').value = '';
                 hideLogin();
                 loadData();
-                
-                // Clear form
-                document.getElementById('adminPassword').value = '';
-            } else {
-                // Show error
-                showLoginError('❌ Invalid email or password. Access denied.');
-                
-                // Clear form and focus
-                document.getElementById('adminPassword').value = '';
-                document.getElementById('adminPassword').focus();
+            } catch (err) {
+                showLoginError('❌ ' + (err.message === 'Failed to fetch' ? 'Server unreachable. Try again shortly.' : err.message));
+            } finally {
+                btn.disabled = false;
+                $('loginText').textContent = 'Login to Dashboard';
             }
-            
-            // Reset button
-            loginBtn.disabled = false;
-            loginText.textContent = 'Login to Dashboard';
-            loginSpinner.classList.add('hide');
         }
 
         function logout() {
             sessionStorage.removeItem('nash_admin_key');
-            sessionStorage.removeItem('admin_logged_in');
             sessionStorage.removeItem('login_time');
+            document.querySelector('#testimonialTable tbody').innerHTML = '';
+            document.querySelector('#contactTable tbody').innerHTML = '';
             showLogin();
-            
-            // Clear tables
-            document.querySelector('#testimonialTable tbody').innerHTML = 
-                '<tr><td colspan="6" style="text-align:center; padding:20px;">Please login to view data...</td></tr>';
-            document.querySelector('#contactTable tbody').innerHTML = 
-                '<tr><td colspan="6" style="text-align:center; padding:20px;">Please login to view data...</td></tr>';
         }
 
-        function isAuthenticated() {
-            const loggedIn = sessionStorage.getItem('admin_logged_in');
-            const key = sessionStorage.getItem('nash_admin_key');
-            return loggedIn === 'true' && key === ADMIN_CREDENTIALS.SECRET_KEY;
-        }
-
-        // ==================== DASHBOARD FUNCTIONALITY ====================
-        // (Your original code with authentication checks)
-        
-        function showStatus(msg, type, isLoading = false) {
-            const statusDiv = document.getElementById('api-status');
-            statusDiv.style.display = 'block';
-            
-            if (isLoading) {
-                statusDiv.innerHTML = `<span class="loading-spinner"></span> ${msg}`;
-            } else {
-                statusDiv.innerText = msg;
-            }
-
-            statusDiv.style.backgroundColor = type === 'error' ? '#f8d7da' : (type === 'info' ? '#e3f2fd' : '#d4edda');
-            statusDiv.style.color = type === 'error' ? '#721c24' : (type === 'info' ? '#0d47a1' : '#155724');
-        }
-
-        // 1. Auth Logic: Secure key handling
-        function getAdminKey() {
-            if (!isAuthenticated()) {
-                showLogin();
-                return null;
-            }
-            return sessionStorage.getItem('nash_admin_key');
-        }
-
-        // 2. Load Data from Backend with strict Auth Check
-        async function loadData(retryCount = 0) {
-            const adminKey = getAdminKey();
-            if (!adminKey) {
-                return;
-            }
-
-            const refreshBtn = document.getElementById('refreshBtn');
-            if(refreshBtn) refreshBtn.disabled = true;
-
+        async function loadData() {
+            const refreshBtn = $('refreshBtn');
+            refreshBtn.disabled = true;
+            showStatus('Loading…', 'info');
             try {
-                if (retryCount === 0) {
-                    showStatus("Authenticating and connecting...", "info", true);
-                }
-
-                // Check server health/wake-up
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 8000);
-                const healthRes = await fetch(HEALTH_CHECK, { signal: controller.signal }).catch(() => null);
-                clearTimeout(timeoutId);
-
-                if (!healthRes) {
-                    if (retryCount < 5) {
-                        showStatus(`Server is waking up (Attempt ${retryCount + 1}/5)...`, "info", true);
-                        setTimeout(() => loadData(retryCount + 1), 5000);
-                        return;
-                    }
-                    showStatus("❌ Server unreachable. Please try again in 1 minute.", "error");
-                    if(refreshBtn) refreshBtn.disabled = false;
-                    return;
-                }
-
-                // Fetch Testimonials - This serves as our primary auth gate
-                const tRes = await fetch(`${API_BASE}/testimonials/all`, {
-                    headers: { 'x-admin-key': adminKey }
-                });
-
-                // STRICT AUTH CHECK: If server says 401, the key is definitely wrong
-                if (tRes.status === 401) {
-                    sessionStorage.removeItem('nash_admin_key');
-                    sessionStorage.removeItem('admin_logged_in');
-                    showLoginError("❌ Invalid Admin Key! You do not have permission to access this data.");
-                    showLogin();
-                    return;
-                }
-
-                const tData = await tRes.json();
-                renderTestimonials(tData.testimonials || []);
-
-                // Fetch Contacts
-                const cRes = await fetch(`${API_BASE}/contacts/all`, {
-                    headers: { 'x-admin-key': adminKey }
-                });
-                
-                if (cRes.status === 401) {
-                    sessionStorage.removeItem('nash_admin_key');
-                    sessionStorage.removeItem('admin_logged_in');
-                    showLogin();
-                    return;
-                }
-
-                const cData = await cRes.json();
-                renderContacts(cData.contacts || []);
-
-                showStatus("✅ Dashboard loaded successfully", "success");
-                setTimeout(() => { document.getElementById('api-status').style.display = 'none'; }, 2000);
-
-            } catch (error) {
-                console.error('Fetch Error:', error);
-                showStatus("❌ Connection failed. Ensure backend is running.", "error");
+                const [t, c] = await Promise.all([api('/testimonials/all'), api('/contacts/all')]);
+                renderTestimonials(t.testimonials || []);
+                renderContacts(c.contacts || []);
+                showStatus('✅ Dashboard loaded', 'success');
+                setTimeout(() => { $('api-status').style.display = 'none'; }, 2000);
+            } catch (err) {
+                if (err.message !== 'Unauthorized') showStatus('❌ ' + err.message, 'error');
             } finally {
-                if(refreshBtn) refreshBtn.disabled = false;
+                refreshBtn.disabled = false;
             }
         }
 
-        // 3. Render Testimonials to Table
         function renderTestimonials(data) {
             const tbody = document.querySelector('#testimonialTable tbody');
-            if (data.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 20px;">No testimonials found.</td></tr>';
-                return;
-            }
-
-            tbody.innerHTML = data.map(t => `
-                <tr>
-                    <td><strong>${t.name}</strong><br><small>${t.position || 'Client'}</small></td>
-                    <td>${t.country}</td>
-                    <td class="rating-stars">${'★'.repeat(t.rating)}${'☆'.repeat(5-t.rating)}</td>
-                    <td style="max-width:350px;"><i>"${t.testimonial}"</i></td>
-                    <td><span class="status-badge status-${t.status}">${t.status.toUpperCase()}</span></td>
+            if (!data.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 20px;">No testimonials found.</td></tr>'; return; }
+            tbody.innerHTML = data.map((t) => {
+                const r = Math.max(0, Math.min(5, Number(t.rating) || 0));
+                const id = esc(t._id);
+                const status = ['pending', 'approved', 'rejected'].includes(t.status) ? t.status : 'pending';
+                return `<tr>
+                    <td><strong>${esc(t.name)}</strong><br><small>${esc(t.position || 'Client')}</small>${t.email ? `<br><small>${esc(t.email)}</small>` : ''}</td>
+                    <td>${esc(t.country)}</td>
+                    <td class="rating-stars">${'★'.repeat(r)}${'☆'.repeat(5 - r)}</td>
+                    <td style="max-width:350px;"><i>"${esc(t.testimonial)}"</i>${t.consentToPublish ? '' : '<br><small style="color:#c0392b">No publish consent recorded</small>'}</td>
+                    <td><span class="status-badge status-${status}">${status.toUpperCase()}</span></td>
                     <td>
-                        ${t.status === 'pending' ? `
-                            <button class="btn btn-approve" onclick="updateStatus('${t._id}', 'approved')">Approve</button>
-                            <button class="btn btn-reject" onclick="updateStatus('${t._id}', 'rejected')">Reject</button>
-                        ` : `<small style="color:#888;">No actions available</small>`}
+                        ${status !== 'approved' ? `<button class="btn btn-approve" data-act="t-status" data-id="${id}" data-status="approved">Approve</button>` : ''}
+                        ${status !== 'rejected' ? `<button class="btn btn-reject" data-act="t-status" data-id="${id}" data-status="rejected">Reject</button>` : ''}
+                        <button class="btn btn-reject" data-act="t-delete" data-id="${id}">Delete</button>
                     </td>
-                </tr>
-            `).join('');
+                </tr>`;
+            }).join('');
         }
 
-        // 4. Render Contacts to Table
         function renderContacts(data) {
             const tbody = document.querySelector('#contactTable tbody');
-            if (data.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 20px;">No inquiries found.</td></tr>';
-                return;
-            }
-
-            tbody.innerHTML = data.map(c => `
-                <tr>
-                    <td><strong>${c.name}</strong></td>
-                    <td>${c.email}<br><small>${c.phone || ''}</small></td>
-                    <td>${c.service}<br><small>Budget: ${c.budget || 'N/A'}</small></td>
-                    <td>${c.platforms ? (Array.isArray(c.platforms) ? c.platforms.join(', ') : c.platforms) : 'Email'}</td>
-                    <td>${new Date(c.createdAt).toLocaleDateString()}</td>
-                    <td><span class="status-badge status-approved">${c.status ? c.status.toUpperCase() : 'RECEIVED'}</span></td>
-                </tr>
-            `).join('');
+            if (!data.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 20px;">No inquiries found.</td></tr>'; return; }
+            const statuses = ['new', 'contacted', 'in-progress', 'completed'];
+            tbody.innerHTML = data.map((c) => `<tr>
+                    <td><strong>${esc(c.name)}</strong><br><small style="white-space:pre-wrap">${esc(c.message)}</small></td>
+                    <td>${esc(c.email)}<br><small>${esc(c.phone)}</small></td>
+                    <td>${esc(c.service)}<br><small>Budget: ${esc(c.budget || 'N/A')}</small></td>
+                    <td>${esc(Array.isArray(c.platforms) ? c.platforms.join(', ') : 'email')}${c.newsletterOptIn ? '<br><small>📰 newsletter</small>' : ''}</td>
+                    <td>${esc(new Date(c.createdAt).toLocaleString())}</td>
+                    <td>
+                        <select data-act="c-status" data-id="${esc(c._id)}">
+                            ${statuses.map((s) => `<option value="${s}" ${c.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                        </select>
+                        <button class="btn btn-reject" data-act="c-delete" data-id="${esc(c._id)}" style="margin-top:6px">Delete</button>
+                    </td>
+                </tr>`).join('');
         }
 
-        // 5. Update Status API Call
-        async function updateStatus(id, newStatus) {
-            if (!isAuthenticated()) {
-                showLoginError("Session expired. Please login again.");
-                showLogin();
-                return;
-            }
-            
-            const adminKey = getAdminKey();
+        document.addEventListener('click', async (e) => {
+            const b = e.target.closest('button[data-act]');
+            if (!b) return;
+            const id = encodeURIComponent(b.dataset.id);
             try {
-                const res = await fetch(`${API_BASE}/testimonials/${id}/status`, {
-                    method: 'PATCH',
-                    headers: { 
-                        'Content-Type': 'application/json',
-                        'x-admin-key': adminKey 
-                    },
-                    body: JSON.stringify({ status: newStatus })
-                });
-
-                if (res.ok) {
-                    loadData(); 
-                } else if (res.status === 401) {
-                    alert("Session expired or invalid key.");
-                    logout();
-                } else {
-                    const err = await res.json();
-                    alert("Error: " + err.message);
-                }
-            } catch (error) {
-                alert("Failed to communicate with the server.");
-            }
-        }
-
-        // ==================== INITIALIZATION ====================
-        document.addEventListener('DOMContentLoaded', function() {
-            // Set up login form
-            document.getElementById('loginForm').addEventListener('submit', handleLogin);
-            
-            // Auto-focus email field
-            document.getElementById('adminEmail').focus();
-            
-            // Add enter key support for login
-            document.getElementById('adminPassword').addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
-                    handleLogin(e);
-                }
-            });
-            
-            // Check if already logged in
-            if (isAuthenticated()) {
-                hideLogin();
+                if (b.dataset.act === 't-status') await api(`/testimonials/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status: b.dataset.status }) });
+                if (b.dataset.act === 't-delete' && confirm('Permanently delete this testimonial?')) await api(`/testimonials/${id}`, { method: 'DELETE' });
+                if (b.dataset.act === 'c-delete' && confirm('Permanently delete this enquiry? (Use for data erasure requests.)')) await api(`/contacts/${id}`, { method: 'DELETE' });
                 loadData();
-            } else {
-                showLogin();
-            }
+            } catch (err) { if (err.message !== 'Unauthorized') alert('Error: ' + err.message); }
+        });
+        document.addEventListener('change', async (e) => {
+            const s = e.target.closest('select[data-act="c-status"]');
+            if (!s) return;
+            try { await api(`/contacts/${encodeURIComponent(s.dataset.id)}/status`, { method: 'PATCH', body: JSON.stringify({ status: s.value }) }); }
+            catch (err) { if (err.message !== 'Unauthorized') alert('Error: ' + err.message); }
         });
 
-        // Auto-logout after 8 hours of inactivity
-        function checkSessionTimeout() {
-            const loginTime = sessionStorage.getItem('login_time');
-            if (loginTime) {
-                const currentTime = Date.now();
-                const eightHours = 8 * 60 * 60 * 1000; // 8 hours in milliseconds
-                
-                if (currentTime - parseInt(loginTime) > eightHours) {
-                    logout();
-                    alert('Your session has expired. Please login again.');
-                }
-            }
-        }
-
-        // Check session timeout every minute
-        setInterval(checkSessionTimeout, 60000);
+        document.addEventListener('DOMContentLoaded', () => {
+            $('loginForm').addEventListener('submit', handleLogin);
+            $('refreshBtn').addEventListener('click', () => loadData());
+            $('logoutBtn').addEventListener('click', logout);
+            if (sessionStorage.getItem('nash_admin_key') && getAdminKey()) { hideLogin(); loadData(); } else showLogin();
+            setInterval(() => { if (sessionStorage.getItem('nash_admin_key')) getAdminKey(); }, 60000);
+        });
     </script>
 </body>
 </html>

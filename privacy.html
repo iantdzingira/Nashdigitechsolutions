@@ -1,460 +1,269 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy Policy – Nash Digitech Solutions</title>
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0gXzAnsIemLGyMol4yzL2BPxE0cPce6olQZPLdsfpow=' https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data:; connect-src 'self' https://nashdigitechsolutions-backend.onrender.com https://generativelanguage.googleapis.com https://esm.sh; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <script>
+      (function () {
+        var d = document.documentElement;
+        d.classList.remove("no-js");
+        try {
+          var t = localStorage.getItem("nash_theme");
+          if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          d.setAttribute("data-theme", t);
+        } catch (e) {}
+      })();
+    </script>
+    <title>Privacy Policy | Nash Digitech Solutions</title>
+    <meta name="description" content="How Nash Digitech Solutions collects, uses, shares and protects your personal information, and how to exercise your data protection rights." />
+    <meta name="theme-color" content="#0f1b4d" />
+    <link rel="canonical" href="https://nashdigitechsolutions.co.zw/privacy.html" />
+    <meta property="og:site_name" content="Nash Digitech Solutions" />
+    <meta property="og:title" content="Privacy Policy | Nash Digitech Solutions" />
+    <meta property="og:description" content="How Nash Digitech Solutions collects, uses, shares and protects your personal information, and how to exercise your data protection rights." />
+    <meta property="og:image" content="https://nashdigitechsolutions.co.zw/og-image.jpg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-120x120.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header solid" id="header">
+      <div class="container navbar">
+        <a href="/" class="logo" aria-label="Nash Digitech Solutions — home">
+          <picture><source srcset="/logo-96.webp" type="image/webp" /><img src="/logo-96.png" alt="" width="38" height="38" /></picture>
+          <span class="logo-text"><span>Nash</span> Digitech</span>
+        </a>
+        <nav aria-label="Primary">
+          <ul class="nav-menu">
+            <li><a href="/#services">Services</a></li>
+            <li><a href="/#work">Work</a></li>
+            <li><a href="/#estimate">Pricing</a></li>
+            <li><a href="/faq.html">FAQ</a></li>
+          </ul>
+        </nav>
+        <div class="nav-actions">
+          <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+          <a href="/#contact" class="btn btn-primary btn-sm nav-cta">Start a project</a>
+          <button class="icon-btn hamburger" id="menuOpen" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu">
+      <div class="drawer-header">
+        <span class="logo"><span>Nash</span> Digitech</span>
+        <button class="icon-btn" id="menuClose" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <nav class="drawer-nav" aria-label="Mobile">
+        <a href="/"><i class="fas fa-house" aria-hidden="true"></i> Home</a>
+        <a href="/#services"><i class="fas fa-layer-group" aria-hidden="true"></i> Services</a>
+        <a href="/#estimate"><i class="fas fa-calculator" aria-hidden="true"></i> Pricing estimator</a>
+        <a href="/faq.html"><i class="fas fa-circle-question" aria-hidden="true"></i> FAQ</a>
+        <a href="/#contact"><i class="fas fa-envelope" aria-hidden="true"></i> Contact</a>
+      </nav>
+      <div class="drawer-footer">
+        <p><i class="fas fa-phone" aria-hidden="true"></i><a href="tel:+263787182780">+263 78 718 2780</a></p>
+        <p><i class="fas fa-envelope" aria-hidden="true"></i><a href="mailto:nashdigitechsolutions@gmail.com">nashdigitechsolutions@gmail.com</a></p>
+      </div>
+    </div>
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
-    :root {
-      --primary: #1a3b5d;        /* deep navy blue */
-      --primary-light: #2c4e73;
-      --accent: #c44536;          /* terracotta / orange */
-      --bg-light: #f9fafc;
-      --text-dark: #1e293b;
-      --text-muted: #475569;
-      --border: #e2e8f0;
-      --white: #ffffff;
-      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
-    }
+    <main id="main">
+      <div class="page-hero">
+        <div class="container">
+          <p class="breadcrumb"><a href="/">Home</a> / Privacy Policy</p>
+          <h1>Privacy Policy</h1>
+          <p>Last updated: 28 November 2026</p>
+        </div>
+      </div>
+      <article class="prose">
 
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: var(--bg-light);
-      color: var(--text-dark);
-      line-height: 1.7;
-      padding: 2rem 1.5rem;
-      position: relative;
-      min-height: 100vh;
-    }
+        <div class="callout"><p><strong>In short:</strong> we only collect what you choose to send us, we use it to reply to you and deliver our services, we never sell it, and you can ask us to see or delete it at any time.</p></div>
 
-    .container {
-      max-width: 1000px;
-      margin: 0 auto;
-      background-color: var(--white);
-      border-radius: 32px;
-      box-shadow: var(--shadow);
-      padding: 3rem 2.5rem;
-      border: 1px solid var(--border);
-    }
+        <nav class="toc" aria-label="Contents">
+          <h2>Contents</h2>
+          <ol>
+            <li><a href="#who">Who we are</a></li>
+            <li><a href="#collect">Information we collect</a></li>
+            <li><a href="#use">How and why we use it</a></li>
+            <li><a href="#ai-assistant">AI chat assistant</a></li>
+            <li><a href="#cookies">Cookies &amp; device storage</a></li>
+            <li><a href="#sharing">Who we share it with</a></li>
+            <li><a href="#transfers">International transfers</a></li>
+            <li><a href="#retention">How long we keep it</a></li>
+            <li><a href="#rights">Your rights</a></li>
+            <li><a href="#security">Security</a></li>
+            <li><a href="#children">Children</a></li>
+            <li><a href="#changes">Changes &amp; contact</a></li>
+          </ol>
+        </nav>
 
-    h1 {
-      font-size: 2.5rem;
-      font-weight: 700;
-      color: var(--primary);
-      margin-bottom: 0.5rem;
-      letter-spacing: -0.02em;
-    }
+        <h2 id="who">1. Who we are</h2>
+        <p>Nash Digitech Solutions ("we", "us") is a technology company based in Victoria Falls, Zimbabwe. We are responsible for the personal information collected through <strong>nashdigitechsolutions.co.zw</strong> and in the course of providing our services. You can reach us at <a href="mailto:nashdigitechsolutions@gmail.com">nashdigitechsolutions@gmail.com</a> or +263 78 718 2780.</p>
 
-    .last-updated {
-      font-size: 0.95rem;
-      color: var(--text-muted);
-      margin-bottom: 2.5rem;
-      padding-bottom: 1rem;
-      border-bottom: 2px solid var(--accent);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
+        <h2 id="collect">2. Information we collect</h2>
+        <p>We only collect information you choose to give us:</p>
+        <ul>
+          <li><strong>Project enquiries</strong> (contact form): name, email, phone number (optional), service of interest, budget range, your message, preferred contact methods, and the time you gave consent.</li>
+          <li><strong>Newsletter</strong>: your email address.</li>
+          <li><strong>Reviews</strong>: name, role/company, country, rating and review text, plus an optional email used only to verify you are a client (never published).</li>
+          <li><strong>AI chat</strong>: the messages you type into the assistant (see section 4).</li>
+          <li><strong>Client projects</strong>: billing details and any project content you provide once you engage us.</li>
+          <li><strong>Technical data</strong>: like all websites, our hosting providers automatically process your IP address and browser details to deliver pages and protect against abuse.</li>
+        </ul>
+        <p>Please don't send us sensitive information (such as health data, ID numbers or payment card details) through the website.</p>
 
-    .last-updated i {
-      color: var(--accent);
-    }
+        <h2 id="use">3. How and why we use it</h2>
+        <table>
+          <thead><tr><th>Purpose</th><th>Legal basis</th></tr></thead>
+          <tbody>
+            <tr><td>Replying to your enquiry and preparing a quote</td><td>Your consent and steps taken at your request before a contract</td></tr>
+            <tr><td>Delivering projects, invoicing and support</td><td>Performance of our contract with you; legal obligations (e.g. accounting)</td></tr>
+            <tr><td>Sending our newsletter</td><td>Your consent — withdraw any time</td></tr>
+            <tr><td>Publishing your review</td><td>Your explicit consent when submitting it</td></tr>
+            <tr><td>Keeping the website secure and preventing spam</td><td>Our legitimate interests</td></tr>
+          </tbody>
+        </table>
+        <p>We do not use your information for automated decision-making or profiling, and we do not sell, rent or trade it.</p>
 
-    h2 {
-      font-size: 1.8rem;
-      font-weight: 600;
-      color: var(--primary);
-      margin: 2.5rem 0 1rem;
-    }
+        <h2 id="ai-assistant">4. AI chat assistant</h2>
+        <p>Our website assistant is powered by Google's Gemini AI. When you send a message, it (together with the earlier messages in the same conversation) is sent to Google to generate a reply. We do not save chat transcripts on our servers, and the conversation is cleared when you close or reload the page. Google processes the content under its own terms and privacy policy.</p>
+        <p>AI answers can be inaccurate. Prices and details are confirmed by our team in writing. Please don't share passwords, payment details or other sensitive data in the chat.</p>
 
-    h3 {
-      font-size: 1.3rem;
-      font-weight: 600;
-      color: var(--primary);
-      margin: 1.8rem 0 0.8rem;
-    }
+        <h2 id="cookies">5. Cookies &amp; device storage</h2>
+        <p>We <strong>do not</strong> use advertising, tracking or analytics cookies. We store a few small, strictly necessary items in your browser's local storage:</p>
+        <table>
+          <thead><tr><th>Name</th><th>Purpose</th><th>Duration</th></tr></thead>
+          <tbody>
+            <tr><td><code>nash_theme</code></td><td>Remembers light or dark mode</td><td>Until you clear it</td></tr>
+            <tr><td><code>nash_consent</code></td><td>Remembers that you've seen the privacy notice</td><td>Until you clear it</td></tr>
+          </tbody>
+        </table>
+        <p>To load quickly, our pages fetch fonts from Google Fonts and icons from cdnjs (Cloudflare). These providers receive your IP address as part of delivering those files. You can clear local storage at any time in your browser settings. If we ever introduce analytics, we will ask for your consent first and update this policy.</p>
 
-    p, li {
-      color: var(--text-dark);
-      margin-bottom: 1rem;
-    }
+        <h2 id="sharing">6. Who we share it with</h2>
+        <p>We use trusted service providers who process data on our behalf, only as needed to run our services:</p>
+        <ul>
+          <li><strong>GitHub Pages</strong> — website hosting</li>
+          <li><strong>Render</strong> — hosting for our form and chat server</li>
+          <li><strong>MongoDB</strong> — secure database for enquiries, reviews and newsletter subscriptions</li>
+          <li><strong>Google</strong> — Gemini AI (chat assistant), Google Fonts and our business email</li>
+          <li><strong>Cloudflare (cdnjs)</strong> — icon delivery</li>
+        </ul>
+        <p>If you contact us via WhatsApp, Facebook, Instagram or X, those platforms' own privacy policies apply. We may also disclose information where required by law, or in connection with a merger or sale of our business (with notice to you).</p>
 
-    ul, ol {
-      padding-left: 1.5rem;
-      margin-bottom: 1.5rem;
-    }
+        <h2 id="transfers">7. International transfers</h2>
+        <p>Some of our providers store or process data outside Zimbabwe, for example in the United States or European Union. We choose reputable providers that apply appropriate security and contractual safeguards to protect your information.</p>
 
-    li {
-      margin-bottom: 0.4rem;
-    }
+        <h2 id="retention">8. How long we keep it</h2>
+        <ul>
+          <li><strong>Enquiries that don't lead to a project</strong>: deleted on request, and reviewed regularly so we don't keep them longer than needed.</li>
+          <li><strong>Client and project records</strong>: up to 7 years for accounting and legal purposes.</li>
+          <li><strong>Newsletter</strong>: until you unsubscribe.</li>
+          <li><strong>Reviews</strong>: while published, or until you ask us to remove them. Rejected reviews are deleted.</li>
+          <li><strong>AI chat</strong>: not stored by us.</li>
+        </ul>
 
-    a {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 500;
-    }
+        <h2 id="rights">9. Your rights</h2>
+        <p>Under Zimbabwe's Cyber and Data Protection Act [Chapter 12:07], and other laws that may apply to you (such as the EU GDPR or South Africa's POPIA), you have the right to:</p>
+        <ul>
+          <li>be told what information we hold about you and get a copy of it;</li>
+          <li>have inaccurate information corrected;</li>
+          <li>have your information deleted;</li>
+          <li>object to or restrict how we use it;</li>
+          <li>withdraw consent at any time (for example, unsubscribing from the newsletter); and</li>
+          <li>lodge a complaint with the Data Protection Authority (POTRAZ in Zimbabwe) or your local regulator.</li>
+        </ul>
+        <p>To exercise any right, email <a href="mailto:nashdigitechsolutions@gmail.com?subject=Data%20protection%20request">nashdigitechsolutions@gmail.com</a> with the subject "Data protection request". We will respond within 30 days and may need to verify your identity first.</p>
 
-    a:hover {
-      text-decoration: underline;
-    }
+        <h2 id="security">10. Security</h2>
+        <p>We protect your information with encrypted connections (HTTPS), access-controlled administration, input validation and rate limiting. Only authorised staff can view enquiries. No system is completely secure, but we will notify you and the relevant authority without undue delay if a breach affects your data.</p>
 
-    .footer-note {
-      margin-top: 3rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--border);
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      text-align: center;
-    }
+        <h2 id="children">11. Children</h2>
+        <p>Our website and services are not directed at children under 13, and we do not knowingly collect their information. If you believe a child has sent us personal data, contact us and we will delete it.</p>
 
-    /* Modal styles */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-color: rgba(0, 0, 0, 0.5);
-      align-items: center;
-      justify-content: center;
-      z-index: 2000;
-      backdrop-filter: blur(4px);
-    }
+        <h2 id="changes">12. Changes &amp; contact</h2>
+        <p>We will update this policy when our practices change and show the new date at the top of the page. For material changes we will place a notice on the website or email affected users.</p>
+        <p>Questions? Email <a href="mailto:nashdigitechsolutions@gmail.com">nashdigitechsolutions@gmail.com</a>, call +263 78 718 2780, or write to us in Victoria Falls, Zimbabwe.</p>
 
-    .modal {
-      background: var(--white);
-      border-radius: 24px;
-      max-width: 450px;
-      width: 90%;
-      padding: 2rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      border-top: 5px solid var(--accent);
-      position: relative;
-      animation: slideUp 0.3s ease;
-    }
+      </article>
+    </main>
 
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .modal h3 {
-      font-size: 1.6rem;
-      margin-top: 0;
-      margin-bottom: 1rem;
-      color: var(--primary);
-    }
-
-    .modal p {
-      color: var(--text-dark);
-      margin-bottom: 1.5rem;
-    }
-
-    .modal .date-highlight {
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .modal-close {
-      background-color: var(--primary);
-      color: white;
-      border: none;
-      padding: 0.7rem 2rem;
-      border-radius: 40px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
-      border: 1px solid transparent;
-    }
-
-    .modal-close:hover {
-      background-color: var(--primary-light);
-    }
-
-    /* WhatsApp Floating Button */
-    .whatsapp-float {
-      position: fixed;
-      bottom: 30px;
-      right: 30px;
-      width: 70px;
-      height: 70px;
-      background-color: #25D366;
-      color: white;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2rem;
-      box-shadow: 0 5px 20px rgba(37, 211, 102, 0.4);
-      z-index: 999;
-      transition: all 0.3s ease;
-      animation: pulse 2s infinite;
-      text-decoration: none;
-    }
-
-    .whatsapp-float:hover {
-      background-color: #128C7E;
-      transform: scale(1.1);
-      box-shadow: 0 8px 25px rgba(37, 211, 102, 0.6);
-    }
-
-    .whatsapp-tooltip {
-      position: absolute;
-      right: 80px;
-      background-color: var(--primary);
-      color: white;
-      padding: 10px 15px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      white-space: nowrap;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      pointer-events: none;
-    }
-
-    .whatsapp-float:hover .whatsapp-tooltip {
-      opacity: 1;
-    }
-
-    @keyframes pulse {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.05); }
-      100% { transform: scale(1); }
-    }
-
-    /* responsive */
-    @media (max-width: 600px) {
-      .container {
-        padding: 2rem 1.5rem;
-      }
-      h1 {
-        font-size: 2rem;
-      }
-      .whatsapp-float {
-        width: 56px;
-        height: 56px;
-        font-size: 1.6rem;
-        bottom: 20px;
-        right: 20px;
-      }
-    }
-  </style>
-</head>
-<body>
-  <!-- WhatsApp Floating Button -->
-  <a href="https://wa.me/263787182780?text=Hello%20Nash%20Digitech%20Solutions!%20I%20have%20a%20question%20about%20your%20privacy%20policy." 
-     target="_blank" 
-     class="whatsapp-float">
-    <i class="fab fa-whatsapp"></i>
-    <div class="whatsapp-tooltip">Chat with us on WhatsApp!</div>
-  </a>
-
-  <div class="container">
-    <h1>Privacy Policy</h1>
-    <div class="last-updated">
-      <i>📅</i> Last Updated: <span id="lastUpdatedDate"></span>
+    <div class="consent" id="consent" role="region" aria-label="Privacy notice" hidden>
+      <h2>Your privacy</h2>
+      <p>We don't use advertising or tracking cookies. We only store a few settings on your device (like your theme and this choice) so the site works properly. Read our <a href="/privacy.html#cookies">Privacy Policy</a>.</p>
+      <div class="consent-actions">
+        <button class="btn btn-primary btn-sm" type="button" data-consent="accepted">Got it</button>
+        <a class="btn btn-ghost btn-sm" href="/privacy.html#cookies">Learn more</a>
+      </div>
     </div>
 
-    <p>At Nash Digitech Solutions, we take your privacy seriously. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website or use our services. Please read it carefully. By accessing or using our services, you consent to the practices described in this policy.</p>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a href="/" class="logo"><img src="logo-96.webp" alt="" width="38" height="38" loading="lazy" /><span class="logo-text"><span>Nash</span> Digitech</span></a>
+            <p>From code to cognition: websites, apps, business systems and AI built in Victoria Falls, Zimbabwe for businesses everywhere.</p>
+            <div class="social-row">
+              <a href="https://www.facebook.com/share/195SwG8c2m/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+              <a href="https://www.instagram.com/nashdigitechsolutions" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+              <a href="https://x.com/ianrikes" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865l8.875 11.633Z" /></svg></a>
+              <a href="https://youtube.com/@nashdigitechsolutions" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fab fa-youtube" aria-hidden="true"></i></a>
+            </div>
+          </div>
+          <div>
+            <h3>Company</h3>
+            <ul>
+              <li><a href="/#pillars">What we do</a></li>
+              <li><a href="/#process">Our process</a></li>
+              <li><a href="/#work">Featured work</a></li>
+              <li><a href="/#testimonials">Reviews</a></li>
+              <li><a href="faq.html">FAQ</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Services</h3>
+            <ul>
+              <li><a href="/#services">Website design</a></li>
+              <li><a href="/#services">Mobile apps</a></li>
+              <li><a href="/#services">Business systems</a></li>
+              <li><a href="/#pillars">AI &amp; automation</a></li>
+              <li><a href="/#estimate">Cost estimator</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Get in touch</h3>
+            <ul class="footer-contact">
+              <li><i class="fas fa-phone" aria-hidden="true"></i><a href="tel:+263787182780">+263 78 718 2780</a></li>
+              <li><i class="fas fa-envelope" aria-hidden="true"></i><a href="mailto:nashdigitechsolutions@gmail.com">nashdigitechsolutions@gmail.com</a></li>
+              <li><i class="fas fa-location-dot" aria-hidden="true"></i><span>Victoria Falls, Zimbabwe</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p style="margin: 0">&copy; <span data-year>2026</span> Nash Digitech Solutions. All rights reserved.</p>
+          <nav aria-label="Legal">
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Service</a>
+            <a href="faq.html">FAQ</a>
+            <button class="link-btn" type="button" id="privacySettings">Privacy settings</button>
+          </nav>
+        </div>
+      </div>
+    </footer>
 
-    <h2>1. Information We Collect</h2>
-    <p>We may collect personal information that you voluntarily provide to us when you:</p>
-    <ul>
-      <li>Fill out contact forms, quote requests, or testimonial submissions.</li>
-      <li>Sign up for our newsletter or marketing communications.</li>
-      <li>Communicate with us via email, phone, WhatsApp, or social media.</li>
-      <li>Engage us for projects, at which point we may collect billing and project details.</li>
-    </ul>
-    <p>The types of information we may collect include:</p>
-    <ul>
-      <li><strong>Identity Information:</strong> name, job title, company name.</li>
-      <li><strong>Contact Information:</strong> email address, phone number, physical address.</li>
-      <li><strong>Project Information:</strong> details about your project, technical specifications, and any content you provide for development.</li>
-      <li><strong>Payment Information:</strong> billing details (processed securely through third‑party payment processors; we do not store credit card numbers).</li>
-      <li><strong>Technical Data:</strong> IP address, browser type, device information, and usage data collected via cookies and similar technologies (see Section 6).</li>
-    </ul>
-
-    <h2>2. How We Use Your Information</h2>
-    <p>We use the information we collect for various purposes, including:</p>
-    <ul>
-      <li>To provide, operate, and maintain our services (e.g., responding to inquiries, delivering projects).</li>
-      <li>To improve, personalise, and expand our website and service offerings.</li>
-      <li>To communicate with you regarding project updates, technical notices, support, and administrative messages.</li>
-      <li>To send you marketing communications (only if you have opted in) – you may opt out at any time.</li>
-      <li>To process transactions and send invoices and payment reminders.</li>
-      <li>To comply with legal obligations and protect our rights.</li>
-    </ul>
-
-    <h2>3. Sharing Your Information</h2>
-    <p>We do not sell, trade, or rent your personal information to third parties. We may share information in the following circumstances:</p>
-    <ul>
-      <li><strong>Service Providers:</strong> With trusted third‑party vendors who assist us in operating our website, conducting our business, or serving you (e.g., hosting, email delivery, payment processing). These parties are contractually bound to keep your information confidential and use it only for the purposes we specify.</li>
-      <li><strong>Legal Requirements:</strong> If required by law or in response to valid requests by public authorities (e.g., a court order or government agency).</li>
-      <li><strong>Business Transfers:</strong> In the event of a merger, acquisition, or sale of all or a portion of our assets, your information may be transferred to the acquiring entity.</li>
-      <li><strong>With Your Consent:</strong> We may share information for any other purpose disclosed to you and with your consent.</li>
-    </ul>
-
-    <h2>4. Data Retention</h2>
-    <p>We retain your personal information only for as long as necessary to fulfil the purposes outlined in this Privacy Policy, unless a longer retention period is required or permitted by law. For example:</p>
-    <ul>
-      <li>Inquiry and project data: retained for up to 7 years for accounting and legal purposes.</li>
-      <li>Newsletter subscriptions: retained until you unsubscribe.</li>
-      <li>Testimonials: retained indefinitely with your consent (you may request removal at any time).</li>
-    </ul>
-
-    <h2>5. Your Data Protection Rights</h2>
-    <p>Depending on your location, you may have certain rights regarding your personal information, such as:</p>
-    <ul>
-      <li><strong>Access:</strong> You can request a copy of the information we hold about you.</li>
-      <li><strong>Rectification:</strong> You can ask us to correct inaccurate or incomplete information.</li>
-      <li><strong>Erasure:</strong> You can request deletion of your personal data, subject to legal exceptions.</li>
-      <li><strong>Restriction:</strong> You can ask us to restrict processing of your data.</li>
-      <li><strong>Data Portability:</strong> You can request a copy of your data in a structured, machine‑readable format.</li>
-      <li><strong>Objection:</strong> You can object to processing based on legitimate interests or direct marketing.</li>
-    </ul>
-    <p>To exercise any of these rights, please contact us at <strong>nashdigitechsolutions@gmail.com</strong>. We will respond within 30 days.</p>
-
-    <h2>6. Cookies and Tracking Technologies</h2>
-    <p>Our website uses cookies and similar technologies to enhance user experience, analyse traffic, and for marketing. Cookies are small text files stored on your device. You can control cookies through your browser settings. The types of cookies we use include:</p>
-    <ul>
-      <li><strong>Essential Cookies:</strong> Necessary for the website to function (e.g., session management).</li>
-      <li><strong>Analytics Cookies:</strong> Help us understand how visitors interact with our site (e.g., Google Analytics).</li>
-      <li><strong>Marketing Cookies:</strong> Used to deliver relevant ads and measure their effectiveness.</li>
-    </ul>
-    <p>By continuing to use our website, you consent to our use of cookies. You can withdraw consent at any time by adjusting your browser settings.</p>
-
-    <h2>7. Data Security</h2>
-    <p>We implement appropriate technical and organisational measures to protect your personal information against accidental or unlawful destruction, loss, alteration, unauthorised disclosure, or access. These measures include encryption (SSL/TLS), firewalls, secure server infrastructure, and access controls. However, no method of transmission over the Internet or electronic storage is 100% secure, and we cannot guarantee absolute security.</p>
-
-    <h2>8. International Data Transfers</h2>
-    <p>Your information may be transferred to and processed in countries other than your own (including Zimbabwe, where our servers are located). These countries may have data protection laws different from those in your jurisdiction. By using our services, you consent to such transfers. We take steps to ensure that your data is treated securely and in accordance with this Privacy Policy.</p>
-
-    <h2>9. Children’s Privacy</h2>
-    <p>Our services are not directed to individuals under the age of 13. We do not knowingly collect personal information from children. If you become aware that a child has provided us with personal data, please contact us, and we will take steps to delete such information.</p>
-
-    <h2>10. Third‑Party Links</h2>
-    <p>Our website may contain links to third‑party websites (e.g., social media, payment processors). We are not responsible for the privacy practices or content of those sites. We encourage you to review the privacy policies of any third‑party sites you visit.</p>
-
-    <h2>11. Changes to This Privacy Policy</h2>
-    <p>We may update this Privacy Policy from time to time. The “Last Updated” date at the top of this page reflects the most recent revision. We will notify you of material changes by posting a prominent notice on our website or by email. Your continued use of our services after changes constitutes acceptance of the updated policy.</p>
-
-    <h2>12. Contact Us</h2>
-    <p>If you have any questions, concerns, or requests regarding this Privacy Policy or our data practices, please contact us:</p>
-    <ul>
-      <li><strong>Email:</strong> <a href="mailto:nashdigitechsolutions@gmail.com">nashdigitechsolutions@gmail.com</a></li>
-      <li><strong>Phone:</strong> <a href="tel:+263787182780">+263 78 718 2780</a></li>
-      <li><strong>Address:</strong> Victoria Falls, Zimbabwe</li>
-    </ul>
-
-    <div class="footer-note">
-      <p>© <span id="currentYear"></span> Nash Digitech Solutions. All rights reserved. <a href="index.html">Return to Home</a></p>
-    </div>
-  </div>
-
-  <!-- Modal overlay (hidden by default) -->
-  <div class="modal-overlay" id="privacyUpdateModal">
-    <div class="modal">
-      <h3>📋 Privacy Policy Updated</h3>
-      <p>Our Privacy Policy was last updated on <span class="date-highlight" id="modalDate"></span>.</p>
-      <p>We encourage you to review the changes to stay informed about how we protect your information.</p>
-      <button class="modal-close" id="closeModalBtn">I understand</button>
-    </div>
-  </div>
-
-  <script>
-    (function() {
-      // ---------- DYNAMIC LAST UPDATED DATE (always shows most recent 27th) ----------
-      function getLastUpdatedDate() {
-        const today = new Date();
-        const currentYear = today.getFullYear();
-        const currentMonth = today.getMonth(); // 0-11
-        const currentDay = today.getDate();
-
-        let year = currentYear;
-        let month = currentMonth;
-
-        // If today's day is less than 27, we use the previous month's 27th
-        if (currentDay < 27) {
-          // go back one month
-          if (currentMonth === 0) { // January
-            year = currentYear - 1;
-            month = 11; // December
-          } else {
-            month = currentMonth - 1;
-          }
-        }
-        // else use current month
-
-        // Create date object for the 27th of that month
-        const lastUpdated = new Date(year, month, 27);
-        
-        // Format: "March 27, 2026"
-        return lastUpdated.toLocaleDateString('en-US', {
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric'
-        });
-      }
-
-      const lastUpdatedSpan = document.getElementById('lastUpdatedDate');
-      if (lastUpdatedSpan) {
-        lastUpdatedSpan.textContent = getLastUpdatedDate();
-      }
-
-      // ---------- SHOW MODAL IF TODAY IS THE 27TH, OR IF TEST PARAM IS PRESENT ----------
-      const today = new Date();
-      const urlParams = new URLSearchParams(window.location.search);
-      const forceModal = urlParams.has('test'); // for testing: add ?test to URL
-
-      if (today.getDate() === 27 || forceModal) {
-        const modal = document.getElementById('privacyUpdateModal');
-        const modalDateSpan = document.getElementById('modalDate');
-        if (modalDateSpan) {
-          // Format today's date nicely (or the last updated date if forced)
-          const displayDate = forceModal ? getLastUpdatedDate() : today.toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-          });
-          modalDateSpan.textContent = displayDate;
-        }
-        if (modal) {
-          modal.style.display = 'flex';
-        }
-      }
-
-      // ---------- CLOSE MODAL ----------
-      const closeBtn = document.getElementById('closeModalBtn');
-      if (closeBtn) {
-        closeBtn.addEventListener('click', function() {
-          document.getElementById('privacyUpdateModal').style.display = 'none';
-        });
-      }
-
-      // Optional: close if user clicks outside modal content
-      window.addEventListener('click', function(e) {
-        const modal = document.getElementById('privacyUpdateModal');
-        if (e.target === modal) {
-          modal.style.display = 'none';
-        }
-      });
-
-      // ---------- CURRENT YEAR FOR FOOTER ----------
-      const yearSpan = document.getElementById('currentYear');
-      if (yearSpan) {
-        yearSpan.textContent = new Date().getFullYear();
-      }
-    })();
-  </script>
-</body>
+    <script type="module" src="/script.js"></script>
+  </body>
 </html>

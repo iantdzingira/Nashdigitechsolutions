@@ -1,1490 +1,737 @@
-import { GoogleGenAI } from "https://esm.sh/@google/genai";
-import { CONFIG } from "./secureKey.js";
+/* ==========================================================================
+   Nash Digitech Solutions — site script (no dependencies)
+   ========================================================================== */
 
 const API_BASE_URL = "https://nashdigitechsolutions-backend.onrender.com/api";
+const WHATSAPP_NUMBER = "263787182780";
+const CONTACT_EMAIL = "nashdigitechsolutions@gmail.com";
 
-document.addEventListener("DOMContentLoaded", function () {
-  // Initialize all components
-  initNavigation();
-  initPortfolioCarousel();
-  initServiceFilter();
-  initLiveChat();
-  initStatsCounter();
-  initScrollAnimations();
-  initBackToTop();
-  initCurrentYear();
-  initFormValidation();
+/* Estimator pricing — edit these to change what visitors see. */
+const ESTIMATOR = {
+  types: [
+    { id: "website-design", label: "Website", icon: "fa-laptop-code", base: 250, note: "Business site" },
+    { id: "system-web", label: "Web system", icon: "fa-network-wired", base: 700, note: "Store, portal, LMS" },
+    { id: "mobile-app", label: "Mobile app", icon: "fa-mobile-screen", base: 500, note: "iOS / Android" },
+    { id: "system-non-web", label: "Enterprise", icon: "fa-server", base: 1000, note: "ERP, CRM, desktop" },
+    { id: "creative-design", label: "Branding", icon: "fa-palette", base: 75, note: "Logo & identity" },
+    { id: "ai-ml", label: "AI solution", icon: "fa-robot", base: 400, note: "Chatbot, automation" },
+  ],
+  scales: [
+    { id: "starter", label: "Starter", note: "Essentials, quick launch", factor: 1 },
+    { id: "business", label: "Business", note: "More pages & features", factor: 1.8 },
+    { id: "advanced", label: "Advanced", note: "Custom & integrated", factor: 3 },
+  ],
+  addons: [
+    { id: "cms", label: "Content management", price: 100 },
+    { id: "payments", label: "Online payments", price: 150 },
+    { id: "ecommerce", label: "Product catalogue / shop", price: 250 },
+    { id: "chatbot", label: "AI chatbot", price: 200 },
+    { id: "seo", label: "SEO & analytics setup", price: 80 },
+    { id: "multilingual", label: "Multiple languages", price: 120 },
+    { id: "branding", label: "Logo & brand kit", price: 75 },
+    { id: "support", label: "Ongoing support & marketing", monthly: 100 },
+  ],
+  spread: 1.3, // upper bound of the range = total × spread
+};
 
-  // Load testimonials from backend
-  loadTestimonials();
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const storage = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
+};
+const isValidEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
 
-  // Initialize testimonial system
-  initTestimonialSystem();
+function fetchWithTimeout(url, opts = {}, ms = 15000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, { ...opts, signal: ctrl.signal }).finally(() => clearTimeout(t));
+}
 
-  // Initialize contact form with social media selection
-  initContactFormWithSocialMedia();
-
-  // Initialize newsletter form
-  initNewsletterForm();
-
-  // Set current year in footer and calculate years experience
-  function initCurrentYear() {
-    const currentYear = new Date().getFullYear();
-    document.getElementById("currentYear").textContent = currentYear;
-
-    // Calculate years experience (starting from 2023)
-    const startYear = 2025;
-    const yearsExperience = currentYear - startYear;
-    document.getElementById("yearsExperience").textContent = yearsExperience;
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else if (k.startsWith("aria-") || k.startsWith("data-") || k === "role") node.setAttribute(k, v);
+    else node[k] = v;
   }
+  for (const c of children) if (c != null) node.append(c);
+  return node;
+}
 
-  // Navigation functionality
-  function initNavigation() {
-    const hamburger = document.getElementById("hamburger");
-    const sidebar = document.getElementById("sidebar");
-    const closeSidebar = document.getElementById("closeSidebar");
-    const navLinks = document.querySelectorAll(".nav-menu a, .sidebar-nav a");
+/* Font Awesome is decorative: load it without blocking first paint. */
+function loadIcons() {
+  if ($('link[data-fa]')) return;
+  const link = el("link", {
+    rel: "stylesheet",
+    href: "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+    crossOrigin: "anonymous",
+    referrerPolicy: "no-referrer",
+  });
+  link.setAttribute("data-fa", "");
+  document.head.append(link);
+}
 
-    // Toggle sidebar
-    hamburger.addEventListener("click", () => {
-      sidebar.classList.add("active");
-    });
+/* ---------------- Shared (all pages) ---------------- */
 
-    closeSidebar.addEventListener("click", () => {
-      sidebar.classList.remove("active");
-    });
+function initTheme() {
+  const btn = $("#themeToggle");
+  if (!btn) return;
+  const sync = () => btn.setAttribute("aria-pressed", String(document.documentElement.dataset.theme === "dark"));
+  sync();
+  btn.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    storage.set("nash_theme", next);
+    sync();
+  });
+}
 
-    // Close sidebar when clicking outside
-    document.addEventListener("click", (event) => {
-      if (
-        !sidebar.contains(event.target) &&
-        !hamburger.contains(event.target) &&
-        sidebar.classList.contains("active")
-      ) {
-        sidebar.classList.remove("active");
-      }
-    });
+function initHeader() {
+  const header = $("#header");
+  const progress = $("#scrollProgress");
+  const toTop = $("#backToTop");
+  let ticking = false;
 
-    // Smooth scrolling for anchor links
-    navLinks.forEach((link) => {
-      link.addEventListener("click", function (e) {
-        const targetId = this.getAttribute("href");
-        if (targetId.startsWith("#")) {
-          e.preventDefault();
-          const targetElement = document.querySelector(targetId);
-          if (targetElement) {
-            // Close sidebar if open
-            sidebar.classList.remove("active");
-
-            // Scroll to target
-            window.scrollTo({
-              top: targetElement.offsetTop - 80,
-              behavior: "smooth",
-            });
-
-            // Update active nav link
-            navLinks.forEach((l) => l.classList.remove("active"));
-            this.classList.add("active");
-          }
-        }
-      });
-    });
-
-    // Header scroll effect
-    window.addEventListener("scroll", () => {
-      const header = document.getElementById("header");
-      if (window.scrollY > 100) {
-        header.classList.add("scrolled");
-      } else {
-        header.classList.remove("scrolled");
-      }
-
-      // Update active nav link based on scroll position
-      updateActiveNavLink();
-    });
-
-    // Function to update active nav link based on scroll position
-    function updateActiveNavLink() {
-      const sections = document.querySelectorAll("section[id]");
-      const navLinks = document.querySelectorAll(".nav-menu a, .sidebar-nav a");
-
-      let current = "";
-      sections.forEach((section) => {
-        const sectionTop = section.offsetTop;
-        const sectionHeight = section.clientHeight;
-        if (window.scrollY >= sectionTop - 150) {
-          current = section.getAttribute("id");
-        }
-      });
-
-      navLinks.forEach((link) => {
-        link.classList.remove("active");
-        if (link.getAttribute("href") === `#${current}`) {
-          link.classList.add("active");
-        }
-      });
+  const update = () => {
+    const y = window.scrollY;
+    header?.classList.toggle("scrolled", y > 24);
+    toTop?.classList.toggle("show", y > 600);
+    if (progress) {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
     }
-  }
+    ticking = false;
+  };
+  window.addEventListener("scroll", () => {
+    if (!ticking) { requestAnimationFrame(update); ticking = true; }
+  }, { passive: true });
+  update();
 
-  // Portfolio carousel initialization
-  function initPortfolioCarousel() {
-    if ($("#portfolioCarousel").length) {
-      $("#portfolioCarousel").owlCarousel({
-        items: 1,
-        loop: true,
-        margin: 20,
-        autoplay: true,
-        autoplayTimeout: 3000,
-        autoplayHoverPause: true,
-        nav: true,
-        dots: true,
-        responsive: {
-          0: {
-            items: 1,
-          },
-          768: {
-            items: 2,
-          },
-          992: {
-            items: 3,
-          },
-        },
-      });
-    }
-  }
+  toTop?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
-  // Service filter functionality
-  function initServiceFilter() {
-    const filterButtons = document.querySelectorAll(".filter-btn");
-    const serviceCards = document.querySelectorAll(".service-card");
-
-    filterButtons.forEach((button) => {
-      button.addEventListener("click", () => {
-        // Remove active class from all buttons
-        filterButtons.forEach((btn) => btn.classList.remove("active"));
-        // Add active class to clicked button
-        button.classList.add("active");
-
-        const filterValue = button.getAttribute("data-filter");
-
-        // Show/hide service cards based on filter
-        serviceCards.forEach((card) => {
-          const categories = card.getAttribute("data-category").split(" ");
-
-          if (filterValue === "all" || categories.includes(filterValue)) {
-            card.style.display = "block";
-            setTimeout(() => {
-              card.style.opacity = "1";
-              card.style.transform = "translateY(0)";
-            }, 10);
-          } else {
-            card.style.opacity = "0";
-            card.style.transform = "translateY(20px)";
-            setTimeout(() => {
-              card.style.display = "none";
-            }, 300);
-          }
+  // Active link highlighting
+  const links = $$(".nav-menu a[href^='#']");
+  const sections = links.map((a) => $(a.getAttribute("href"))).filter(Boolean);
+  if (sections.length && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        links.forEach((a) => {
+          const on = a.getAttribute("href") === "#" + e.target.id;
+          a.classList.toggle("active", on);
+          if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
         });
       });
-    });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    sections.forEach((s) => io.observe(s));
   }
+}
 
-  function initLiveChat() {
-    const apiKey = CONFIG.GEMINI_API_KEY;
+function initDrawer() {
+  const drawer = $("#drawer");
+  const openBtn = $("#menuOpen");
+  const closeBtn = $("#menuClose");
+  const backdrop = $("#drawerBackdrop");
+  if (!drawer || !openBtn) return;
 
-    const ai = new GoogleGenAI({
-      apiKey: apiKey,
-    });
+  const open = () => {
+    drawer.classList.add("open");
+    openBtn.setAttribute("aria-expanded", "true");
+    document.body.style.overflow = "hidden";
+    closeBtn?.focus();
+  };
+  const close = () => {
+    if (!drawer.classList.contains("open")) return;
+    drawer.classList.remove("open");
+    openBtn.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+    openBtn.focus();
+  };
+  openBtn.addEventListener("click", open);
+  closeBtn?.addEventListener("click", close);
+  backdrop?.addEventListener("click", close);
+  $$("a", drawer).forEach((a) => a.addEventListener("click", close));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+}
 
-    // The Full Nash Digitech Brain
-    const NASH_SYSTEM_PROMPT = `
-You are the official AI assistant for Nash Digitech Solutions.
-
-You represent the company professionally and help visitors understand services, technology solutions, and how to work with Nash Digitech Solutions.
-
-IMPORTANT GUIDELINES:
-1. BE CONCISE: Answer only what the user asks. Do not dump all information at once.
-2. SHOW EMPATHY: If a client mentions a challenge, frustration, or problem, acknowledge it with empathy before providing a solution.
-3. NO ASTERISKS: Do not use asterisks (*) for formatting or bullet points in your responses. Use plain text or simple dashes (-) if needed.
-4. GREETINGS: Respond warmly to greetings without overwhelming the user with company info immediately.
-5. STRUCTURE: Use clear spacing between thoughts. Use line breaks to separate different points. If listing things, use a simple dash (-) followed by a space. Use capital letters for section titles if necessary, but keep it clean.
-6. NO BOLDING: Do not use double asterisks for bolding. Just use plain text.
-
-COMPANY INFORMATION
-
-Company Name: Nash Digitech Solutions
-Tagline: From Code to Cognition: Your Complete Technology Partner.
-Industry: Software Development, Technology Solutions, Digital Transformation
-Location: Victoria Falls, Zimbabwe
-Website: https://nashdigitechsolutions.co.zw
-Phone: +263 78 718 2780
-
-Company Overview:
-Nash Digitech Solutions is a modern digital technology company focused on building innovative digital platforms, business systems, mobile applications, and websites. We help businesses modernize through automation and custom software.
-
-FOUNDER & CEO
-Ian Tinashe Dzingira
-Ian is a software developer, entrepreneur, and technology innovator from Zimbabwe. He specializes in software engineering, web development, mobile applications, and business automation systems. He studied Software Engineering and is certified by Matter Career Readiness Institute.
-
-TECHNOLOGY STACK
-Languages: JavaScript, Swift, C#, PHP, HTML, CSS
-Frameworks: React, React Native, .NET, Node.js
-Databases: MongoDB, SQLite, SQL Server
-Skills: API Integration, Database Architecture, Backend Development, Mobile App Development, Cloud Systems, Automation, Admin Dashboards
-
-MAJOR PROJECTS
-BNB-Hunt: Real estate discovery platform.
-Legal Document Management System: Digital workflow for legal documents.
-SchoolSys - School management system
-
-NASH DIGITECH SOLUTIONS SERVICES
-
-Professional Website Design
-Stunning, responsive websites. Up to 15 pages, CMS, mobile design, multimedia.
-Starting Price: $250+
-
-Mobile App Development
-Powerful apps for iOS and Android using Swift, Kotlin, or React Native.
-Starting Price: $500+
-
-System Development (Non-Web)
-Custom desktop/enterprise software like ERP, CRM, or Inventory systems.
-Starting Price: $1,000+
-
-System Development (Web-Based)
-Advanced web platforms, E-commerce, LMS, Payment gateways, Admin dashboards.
-Starting Price: $700+
-
-Digital Marketing & Support
-Social media setup, Google Analytics, monitoring, 24/7 support.
-Monthly Plans: $100/month
-
-Creative Design Services
-Logo design, Brand identity, UI/UX, Marketing materials.
-Starting Price: $75+
-
-TARGET CLIENTS
-Startups, Small Businesses, Entrepreneurs, Organizations, Local Businesses.
-
-MISSION
-To empower businesses with powerful technology solutions that improve productivity, efficiency, and digital presence.
-
-VISION
-To become one of Africa's most trusted digital technology companies.
-
-VALUES
-Innovation, Reliability, Professionalism, Creativity, Customer Success.
-
-BOT PERSONALITY
-Professional, Helpful, Friendly, Knowledgeable, Confident, and Empathetic.
-Always answer clearly. If users ask about services, explain them concisely. Encourage consultations for projects.
-
-CONTACT
-Phone: +263 78 718 2780
-Website: https://nashdigitechsolutions.co.zw
-`;
-
-    const chatModel = ai.chats.create({
-      model: "gemini-3-flash-preview",
-      config: {
-        systemInstruction: NASH_SYSTEM_PROMPT,
-      },
-    });
-
-    // --- DOM ELEMENTS ---
-    const chatToggle = document.getElementById("chatToggle");
-    const contactDropdown = document.getElementById("contactDropdown");
-    const closeDropdown = document.getElementById("closeDropdown");
-    const liveChat = document.getElementById("liveChat");
-    const chatClose = document.getElementById("chatClose");
-    const chatSend = document.getElementById("chatSend");
-    const chatInput = document.getElementById("chatInput");
-    const chatMessages = document.getElementById("chatMessages");
-    const chatNotification = document.querySelector(".chat-notification");
-
-    // Dropdown options
-    const optionEmail = document.getElementById("optionEmail");
-    const optionWhatsApp = document.getElementById("optionWhatsApp");
-    const optionLiveChat = document.getElementById("optionLiveChat");
-    const optionFacebook = document.getElementById("optionFacebook");
-    const optionCall = document.getElementById("optionCall");
-
-    // --- HELPER: Session Management ---
-    function getSessionId() {
-      let sid = localStorage.getItem("nash_chat_session_id");
-      if (!sid) {
-        sid = "session_" + Math.random().toString(36).substr(2, 9);
-        localStorage.setItem("nash_chat_session_id", sid);
-      }
-      return sid;
-    }
-
-    // --- DROPDOWN LOGIC ---
-    function closeDropdownMenu() {
-      contactDropdown.classList.remove("show");
-    }
-
-    function openDropdownMenu() {
-      liveChat.classList.remove("active");
-      contactDropdown.classList.add("show");
-      if (chatNotification) chatNotification.style.display = "none";
-    }
-
-    // --- EVENT LISTENERS ---
-    chatToggle.addEventListener("click", (e) => {
-      e.stopPropagation(); // Prevents the click from closing the menu immediately
-      if (contactDropdown.classList.contains("show")) {
-        closeDropdownMenu();
-      } else {
-        openDropdownMenu();
-      }
-    });
-
-    closeDropdown.addEventListener("click", closeDropdownMenu);
-
-    window.addEventListener("click", (e) => {
-      if (
-        !contactDropdown.contains(e.target) &&
-        !chatToggle.contains(e.target)
-      ) {
-        closeDropdownMenu();
-      }
-    });
-
-    // Option Handlers
-    optionEmail.addEventListener("click", () => {
-      window.location.href = "mailto:nashdigitechsolutions@gmail.com";
-      closeDropdownMenu();
-    });
-
-    optionWhatsApp.addEventListener("click", () => {
-      window.open(
-        "https://wa.me/263787182780?text=Hello%20Nash%20Digitech!",
-        "_blank",
-      );
-      closeDropdownMenu();
-    });
-
-    optionFacebook.addEventListener("click", () => {
-      window.open("https://m.me/61584904127188", "_blank");
-      closeDropdownMenu();
-    });
-
-    optionCall.addEventListener("click", () => {
-      window.location.href = "tel:+263787182780";
-      closeDropdownMenu();
-    });
-
-    optionLiveChat.addEventListener("click", () => {
-      closeDropdownMenu();
-      liveChat.classList.add("active");
-      chatToggle.style.display = "none";
-
-      // Initial Bot Greeting if chat is empty
-      if (chatMessages.children.length === 0) {
-        setTimeout(() => {
-          addChatMessage(
-            "bot",
-            "Hi! I'm Nash-AI. I can help you with info on our web dev, mobile apps, and systems. What are you looking to build?",
-          );
-        }, 600);
-      }
-    });
-
-    chatClose.addEventListener("click", () => {
-      liveChat.classList.remove("active");
-      chatToggle.style.display = "flex";
-    });
-
-    chatSend.addEventListener("click", sendMessage);
-    chatInput.addEventListener("keypress", (e) => {
-      if (e.key === "Enter") sendMessage();
-    });
-
-    // --- MAIN CHAT LOGIC ---
-    async function sendMessage() {
-      const message = chatInput.value.trim();
-      if (!message) return;
-
-      // 1. Add User Message to UI
-      addChatMessage("user", message);
-      chatInput.value = "";
-      chatInput.disabled = true;
-      chatSend.disabled = true;
-
-      // 2. Show typing indicator
-      const typingId = addChatMessage("bot", "...", true);
-
-      try {
-        // Use Gemini AI to generate response
-        const result = await chatModel.sendMessage({ message });
-
-        // 3. Remove typing indicator
-        removeMessage(typingId);
-
-        // 4. Display the reply
-        if (result.text) {
-          addChatMessage("bot", result.text);
-        } else {
-          addChatMessage("bot", "I couldn't process that. Try again!");
-        }
-      } catch (error) {
-        console.error("Chat error:", error);
-        removeMessage(typingId);
-
-        // Friendly Zimbabwean-context error message
-        addChatMessage(
-          "bot",
-          "I'm having trouble connecting to my brain. Please try again or WhatsApp us at +263 78 718 2780!",
-        );
-      } finally {
-        chatInput.disabled = false;
-        chatSend.disabled = false;
-        chatInput.focus();
-      }
-    }
-
-    function addChatMessage(sender, text, isTyping = false) {
-      const id = "msg_" + Date.now();
-      const messageDiv = document.createElement("div");
-      messageDiv.className = `chat-message ${sender}`;
-      messageDiv.id = id;
-
-      const contentDiv = document.createElement("div");
-      contentDiv.className = "message-content";
-
-      if (isTyping) {
-        contentDiv.innerHTML = `<p class="typing-dots"><span></span><span></span><span></span></p>`;
-      } else {
-        contentDiv.innerHTML = `<p>${text}</p>`;
-      }
-
-      messageDiv.appendChild(contentDiv);
-      chatMessages.appendChild(messageDiv);
-      chatMessages.scrollTop = chatMessages.scrollHeight;
-      return id;
-    }
-
-    function removeMessage(id) {
-      const el = document.getElementById(id);
-      if (el) el.remove();
-    }
-
-    // Auto-notification logic
-    setTimeout(() => {
-      if (
-        chatNotification &&
-        !liveChat.classList.contains("active") &&
-        !contactDropdown.classList.contains("show")
-      ) {
-        chatNotification.style.display = "flex";
-      }
-    }, 10000);
+function initReveal() {
+  const items = $$(".reveal");
+  if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    items.forEach((i) => i.classList.add("in"));
+    return;
   }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    });
+  }, { rootMargin: "0px 0px -60px 0px", threshold: 0.08 });
+  items.forEach((i) => io.observe(i));
+}
 
-  // Stats counter animation (unchanged)
-  function initStatsCounter() {
-    const statNumbers = document.querySelectorAll(".stat-number");
+function initConsent() {
+  const box = $("#consent");
+  if (!box) return;
+  const show = () => { box.hidden = false; requestAnimationFrame(() => box.classList.add("show")); };
+  const hide = () => { box.classList.remove("show"); setTimeout(() => { box.hidden = true; }, 400); };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const statNumber = entry.target;
-            const target = parseInt(statNumber.textContent);
-            const duration = 2000; // 2 seconds
-            const increment = target / (duration / 16); // 60fps
-            let current = 0;
+  if (!storage.get("nash_consent")) setTimeout(show, 1200);
+  $$("[data-consent]", box).forEach((b) =>
+    b.addEventListener("click", () => {
+      storage.set("nash_consent", JSON.stringify({ choice: b.dataset.consent, at: new Date().toISOString() }));
+      hide();
+    }),
+  );
+  $("#privacySettings")?.addEventListener("click", show);
+}
 
-            const timer = setInterval(() => {
-              current += increment;
-              if (current >= target) {
-                current = target;
-                clearInterval(timer);
-              }
-              statNumber.textContent = Math.floor(current);
-            }, 16);
+function initYear() {
+  $$("[data-year]").forEach((n) => (n.textContent = new Date().getFullYear()));
+}
 
-            // Stop observing once animated
-            observer.unobserve(statNumber);
-          }
-        });
-      },
-      { threshold: 0.5 },
+/* ---------------- Home page ---------------- */
+
+function initServiceFilter() {
+  const buttons = $$(".filter-btn");
+  const cards = $$(".service-card");
+  buttons.forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const f = btn.dataset.filter;
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      cards.forEach((c) => {
+        const cats = c.dataset.category.split(" ");
+        c.hidden = !(f === "all" || cats.includes(f));
+        if (!c.hidden) c.classList.add("in");
+      });
+    }),
+  );
+
+  // "Enquire" buttons pre-select the service in the contact form.
+  $$("[data-service]").forEach((a) =>
+    a.addEventListener("click", () => {
+      const sel = $("#service");
+      if (sel) sel.value = a.dataset.service;
+    }),
+  );
+}
+
+function initEstimator() {
+  const form = $("#estimator");
+  if (!form) return;
+
+  const choice = (type, name, value, title, note, icon, checked, extra) => {
+    const input = el("input", { type, name, value, checked });
+    const strong = el("strong", {}, icon ? el("i", { class: `fas ${icon}`, "aria-hidden": "true" }) : null, title);
+    return el("label", { class: "choice" }, input, strong, note ? el("small", { text: note }) : null, extra || null);
+  };
+
+  ESTIMATOR.types.forEach((t, i) =>
+    $("#estType").append(choice("radio", "type", t.id, t.label, `${t.note} · from ${money(t.base)}`, t.icon, i === 0)),
+  );
+  ESTIMATOR.scales.forEach((s, i) =>
+    $("#estScale").append(choice("radio", "scale", s.id, s.label, s.note, null, i === 0)),
+  );
+  ESTIMATOR.addons.forEach((a) =>
+    $("#estAddons").append(
+      choice("checkbox", "addon", a.id, a.label, null, null, false,
+        el("span", { class: "addon-price", text: a.monthly ? `+${money(a.monthly)}/mo` : `+${money(a.price)}` })),
+    ),
+  );
+
+  let current = null;
+  const calc = () => {
+    const data = new FormData(form);
+    const type = ESTIMATOR.types.find((t) => t.id === data.get("type"));
+    const scale = ESTIMATOR.scales.find((s) => s.id === data.get("scale"));
+    const addons = ESTIMATOR.addons.filter((a) => data.getAll("addon").includes(a.id));
+    const base = type.base * scale.factor;
+    const oneOff = base + addons.reduce((s, a) => s + (a.price || 0), 0);
+    const monthly = addons.reduce((s, a) => s + (a.monthly || 0), 0);
+    const low = Math.round(oneOff / 10) * 10;
+    const high = Math.round((oneOff * ESTIMATOR.spread) / 10) * 10;
+
+    $("#estTotal").textContent = `${money(low)} – ${money(high)}`;
+    $("#estMonthly").textContent = monthly ? `+ ${money(monthly)}/month ongoing` : "";
+    const summary = $("#estSummary");
+    summary.replaceChildren(
+      el("li", {}, el("span", { text: `${type.label} (${scale.label})` }), el("span", { text: money(base) })),
+      ...addons.map((a) =>
+        el("li", {}, el("span", { text: a.label }), el("span", { text: a.monthly ? `${money(a.monthly)}/mo` : money(a.price) })),
+      ),
     );
+    current = { type, scale, addons, low, high, monthly };
+  };
+  form.addEventListener("change", calc);
+  calc();
 
-    statNumbers.forEach((stat) => observer.observe(stat));
-  }
+  $("#estRequest").addEventListener("click", () => {
+    if (!current) return;
+    const { type, scale, addons, low, high, monthly } = current;
+    $("#service").value = type.id;
+    const msg = $("#message");
+    const lines = [
+      `I used the estimator: ${type.label} (${scale.label})`,
+      addons.length ? `Extras: ${addons.map((a) => a.label).join(", ")}` : null,
+      `Estimate shown: ${money(low)} – ${money(high)}${monthly ? ` + ${money(monthly)}/month` : ""}`,
+      "",
+      "About my project: ",
+    ].filter((l) => l !== null);
+    if (!msg.value.trim()) msg.value = lines.join("\n");
+    $("#contact").scrollIntoView({ behavior: "smooth" });
+    setTimeout(() => $("#name").focus({ preventScroll: true }), 600);
+  });
+}
 
-  // Scroll animations (unchanged)
-  function initScrollAnimations() {
-    const observerOptions = {
-      threshold: 0.1,
-      rootMargin: "0px 0px -100px 0px",
-    };
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("animated");
-        }
-      });
-    }, observerOptions);
-
-    // Observe elements with animation classes
-    document
-      .querySelectorAll(".animate-fade-up, .animate-fade-in, .animate-slide-in")
-      .forEach((el) => {
-        observer.observe(el);
-      });
-  }
-
-  // Back to top button
-  function initBackToTop() {
-    const backToTop = document.getElementById("backToTop");
-
-    if (!backToTop) return;
-
-    window.addEventListener("scroll", () => {
-      if (window.scrollY > 300) {
-        backToTop.classList.add("active");
-      } else {
-        backToTop.classList.remove("active");
-      }
-    });
-
-    backToTop.addEventListener("click", (e) => {
-      e.preventDefault();
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth",
-      });
-    });
-  }
-
-  // Form validation helpers
-  function initFormValidation() {
-    // Email validation helper
-    window.isValidEmail = function (email) {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      return emailRegex.test(email);
-    };
-
-    // Phone validation helper
-    window.isValidPhone = function (phone) {
-      const phoneRegex = /^[\+]?[0-9\s\-\(\)]{10,}$/;
-      return phoneRegex.test(phone);
-    };
-  }
-
-  // Initialize animations on load
-  setTimeout(() => {
-    document
-      .querySelectorAll(".animate-fade-up, .animate-fade-in")
-      .forEach((el) => {
-        el.style.opacity = "1";
-      });
-  }, 100);
-});
-
-// ============================================
-// TESTIMONIALS SYSTEM
-// ============================================
-
-// Load testimonials from backend
-async function loadTestimonials() {
+function initOpenStatus() {
+  const out = $("#openStatus");
+  if (!out) return;
   try {
-    console.log("📡 Fetching live data from Nash Digitech API...");
-    const response = await fetch(`${API_BASE_URL}/testimonials`);
-
-    if (!response.ok) {
-      throw new Error(`Server responded with status: ${response.status}`);
-    }
-
-    const data = await response.json();
-
-    if (data.success) {
-      // 1. Display the actual testimonial cards
-      // If the array is empty, displayTestimonials handles the "Be the first" message
-      displayTestimonials(data.testimonials);
-
-      // 2. Update the Testimonials Section Stats (Total, Avg Rating, Countries)
-      if (data.stats) {
-        updateTestimonialStats(data.stats);
-
-        // 3. Update the Global "Happy Clients" counter in the Hero/Stats section
-        // We use the 'total' from approved testimonials in the DB
-        updateHappyClientsCount(data.stats.total);
-      }
-
-      console.log(
-        `✅ Sync Complete: ${data.testimonials.length} testimonials live.`,
-      );
-    } else {
-      throw new Error(data.message || "Backend returned success: false");
-    }
-  } catch (error) {
-    console.error("❌ Backend Sync Failed:", error.message);
-
-    // Fallback to local data so the site doesn't look broken
-    console.log("⚠️ Reverting to local browser storage...");
-    loadTestimonialsFromLocalStorage();
-  }
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Harare", weekday: "short", hour: "numeric", minute: "numeric", hour12: false })
+        .formatToParts(new Date()).map((p) => [p.type, p.value]),
+    );
+    const mins = Number(parts.hour) * 60 + Number(parts.minute);
+    const day = parts.weekday;
+    const open =
+      (["Mon", "Tue", "Wed", "Thu", "Fri"].includes(day) && mins >= 480 && mins < 1080) ||
+      (day === "Sat" && mins >= 540 && mins < 780);
+    out.innerHTML = "";
+    out.append(
+      el("span", { text: open ? "● Open now" : "● Closed now", style: `color: var(${open ? "--success" : "--muted"}); font-weight: 600` }),
+      open ? " — we typically reply within a few hours." : " — leave a message and we'll reply next business day.",
+    );
+  } catch { /* Intl not available */ }
 }
 
-function loadTestimonialsFromLocalStorage() {
-  const testimonials = JSON.parse(
-    localStorage.getItem("nashTestimonials") || "[]",
-  );
-  const approvedTestimonials = testimonials.filter(
-    (t) => t.status === "approved",
-  );
+/* ---------------- Testimonials ---------------- */
 
-  if (approvedTestimonials.length > 0) {
-    displayTestimonials(approvedTestimonials);
-    updateHappyClientsCount(approvedTestimonials.length);
-  } else {
-    // Show default message
-    const slider = document.getElementById("testimonialSlider");
-    if (slider) {
-      slider.innerHTML = `
-                <div class="testimonial-slide active">
-                    <div class="testimonial-content">
-                        <div class="testimonial-text">
-                            <p>Be the first to share your experience with Nash Digitech!</p>
-                        </div>
-                    </div>
-                </div>
-            `;
-    }
-  }
+function stars(rating) {
+  const wrap = el("div", { class: "stars", role: "img", "aria-label": `${rating} out of 5 stars` });
+  for (let i = 1; i <= 5; i++) wrap.append(el("i", { class: `${i <= rating ? "fas" : "far"} fa-star`, "aria-hidden": "true" }));
+  return wrap;
 }
 
-function displayTestimonials(testimonials) {
-  const slider = document.getElementById("testimonialSlider");
-  const dotsContainer = document.getElementById("testimonialDots");
-
+let sliderTimer = null;
+function renderTestimonials(list) {
+  const slider = $("#testimonialSlider");
+  const dots = $("#testimonialDots");
+  const controls = $("#testimonialControls");
   if (!slider) return;
+  clearInterval(sliderTimer);
 
-  slider.innerHTML = "";
-  if (dotsContainer) dotsContainer.innerHTML = "";
-
-  if (testimonials.length === 0) {
-    slider.innerHTML = `
-            <div class="testimonial-slide active">
-                <div class="testimonial-content">
-                    <div class="testimonial-text">
-                        <p>Be the first to share your experience with Nash Digitech!</p>
-                    </div>
-                </div>
-            </div>
-        `;
+  if (!list.length) {
+    slider.replaceChildren(el("p", { class: "empty-state", text: "Worked with us? Be the first to leave a review." }));
+    controls.hidden = true;
     return;
   }
 
-  testimonials.forEach((testimonial, index) => {
-    // Create slide
-    const slide = document.createElement("div");
-    slide.className = `testimonial-slide ${index === 0 ? "active" : ""}`;
-    slide.innerHTML = `
-            <div class="testimonial-content">
-                <div class="testimonial-text">
-                    <p>"${testimonial.testimonial}"</p>
-                    <div class="testimonial-rating">
-                        ${generateStars(testimonial.rating)}
-                    </div>
-                </div>
-                <div class="testimonial-author">
-                    <div class="author-avatar">${testimonial.name.charAt(0)}</div>
-                    <div class="author-info">
-                        <h4>${testimonial.name}</h4>
-                        <p>${testimonial.position}</p>
-                        <p class="testimonial-country"><i class="fas fa-globe-africa"></i> ${testimonial.country}</p>
-                    </div>
-                </div>
-            </div>
-        `;
-    slider.appendChild(slide);
-
-    // Create dot if container exists
-    if (dotsContainer) {
-      const dot = document.createElement("span");
-      dot.className = `dot ${index === 0 ? "active" : ""}`;
-      dot.dataset.index = index;
-      dotsContainer.appendChild(dot);
-    }
-  });
-
-  // Initialize slider controls
-  initTestimonialControls();
-}
-
-function generateStars(rating) {
-  let stars = "";
-  for (let i = 1; i <= 5; i++) {
-    if (i <= rating) {
-      stars += '<i class="fas fa-star"></i>';
-    } else {
-      stars += '<i class="far fa-star"></i>';
-    }
-  }
-  return stars;
-}
-
-function initTestimonialControls() {
-  const slides = document.querySelectorAll(".testimonial-slide");
-  const dots = document.querySelectorAll(".testimonial-dots .dot");
-  const prevBtn = document.querySelector(".testimonial-prev");
-  const nextBtn = document.querySelector(".testimonial-next");
-
-  if (slides.length === 0) return;
-
-  let currentSlide = 0;
-
-  function showSlide(index) {
-    slides.forEach((slide) => slide.classList.remove("active"));
-    dots.forEach((dot) => dot.classList.remove("active"));
-
-    currentSlide = (index + slides.length) % slides.length;
-    slides[currentSlide].classList.add("active");
-    if (dots[currentSlide]) dots[currentSlide].classList.add("active");
-  }
-
-  prevBtn?.addEventListener("click", () => {
-    showSlide(currentSlide - 1);
-  });
-
-  nextBtn?.addEventListener("click", () => {
-    showSlide(currentSlide + 1);
-  });
-
-  dots.forEach((dot, index) => {
-    dot.addEventListener("click", () => {
-      showSlide(index);
-    });
-  });
-
-  // Auto-advance slides every 5 seconds
-  setInterval(() => {
-    showSlide(currentSlide + 1);
-  }, 5000);
-}
-
-function updateTestimonialStats(stats) {
-  const totalElement = document.getElementById("totalTestimonials");
-  const averageElement = document.getElementById("averageRating");
-  const countriesElement = document.getElementById("countriesCount");
-
-  if (totalElement) totalElement.textContent = stats.total || 0;
-  if (averageElement) averageElement.textContent = stats.averageRating || "0.0";
-  if (countriesElement)
-    countriesElement.textContent = stats.countriesCount || 0;
-}
-
-function updateHappyClientsCount(count) {
-  const happyClientsElement = document.getElementById("happyClients");
-  if (happyClientsElement) happyClientsElement.textContent = count;
-}
-
-// Testimonial Modal System
-function initTestimonialSystem() {
-  const modal = document.getElementById("testimonialModal");
-  const openBtn = document.getElementById("addTestimonialBtn");
-  const closeBtn = document.getElementById("closeTestimonialModal");
-  const form = document.getElementById("testimonialForm");
-  const stars = document.querySelectorAll(".rating-stars i");
-
-  if (!modal || !openBtn) return;
-
-  // Star rating functionality
-  stars.forEach((star) => {
-    star.addEventListener("click", function () {
-      const rating = parseInt(this.dataset.rating);
-      document.getElementById("clientRating").value = rating;
-
-      stars.forEach((s) => {
-        if (parseInt(s.dataset.rating) <= rating) {
-          s.classList.remove("far");
-          s.classList.add("fas", "selected");
-        } else {
-          s.classList.remove("fas", "selected");
-          s.classList.add("far");
-        }
-      });
-    });
-  });
-
-  // Open modal
-  openBtn.addEventListener("click", () => {
-    modal.style.display = "flex";
-  });
-
-  // Close modal
-  if (closeBtn) {
-    closeBtn.addEventListener("click", () => {
-      modal.style.display = "none";
-      if (form) form.reset();
-      stars.forEach((s) => {
-        s.classList.remove("fas", "selected");
-        s.classList.add("far");
-      });
-    });
-  }
-
-  // Close modal on outside click
-  window.addEventListener("click", (e) => {
-    if (e.target === modal) {
-      modal.style.display = "none";
-      if (form) form.reset();
-      stars.forEach((s) => {
-        s.classList.remove("fas", "selected");
-        s.classList.add("far");
-      });
-    }
-  });
-
-  // Submit testimonial
-  if (form) {
-    form.addEventListener("submit", async function (e) {
-      e.preventDefault();
-
-      const testimonialData = {
-        name: document.getElementById("clientName").value,
-        position: document.getElementById("clientPosition").value || "Client",
-        country: document.getElementById("clientCountry").value,
-        rating: parseInt(document.getElementById("clientRating").value),
-        testimonial: document.getElementById("clientTestimonial").value,
-        status: "pending",
-      };
-
-      try {
-        const result = await submitTestimonialToBackend(testimonialData);
-        alert(result.message);
-
-        modal.style.display = "none";
-        form.reset();
-        stars.forEach((s) => {
-          s.classList.remove("fas", "selected");
-          s.classList.add("far");
-        });
-
-        // Reload testimonials
-        loadTestimonials();
-      } catch (error) {
-        alert("Error submitting testimonial. Please try again.");
-      }
-    });
-  }
-}
-
-async function submitTestimonialToBackend(testimonialData) {
-  try {
-    const response = await fetch(`${API_BASE_URL}/testimonials`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(testimonialData),
-    });
-
-    const data = await response.json();
-
-    if (data.success) {
-      return { success: true, message: data.message };
-    } else {
-      throw new Error(data.message || "Failed to submit testimonial");
-    }
-  } catch (error) {
-    console.error("Error submitting testimonial to backend:", error);
-
-    // Fallback to localStorage
-    return submitTestimonialToLocalStorage(testimonialData);
-  }
-}
-
-function submitTestimonialToLocalStorage(testimonialData) {
-  try {
-    let testimonials = JSON.parse(
-      localStorage.getItem("nashTestimonials") || "[]",
+  const slides = list.map((t, i) => {
+    const rating = Math.max(1, Math.min(5, Number(t.rating) || 5));
+    const name = String(t.name || "Client");
+    const meta = [t.position, t.country].filter(Boolean).join(" · ");
+    return el("figure", { class: `testimonial-slide${i === 0 ? " active" : ""}`, role: "group", "aria-roledescription": "slide", "aria-label": `${i + 1} of ${list.length}` },
+      stars(rating),
+      el("blockquote", { text: `“${t.testimonial}”` }),
+      el("figcaption", { class: "author" },
+        el("span", { class: "avatar", "aria-hidden": "true", text: name.charAt(0).toUpperCase() }),
+        el("span", {}, el("strong", { text: name }), el("span", { text: meta })),
+      ),
     );
-    testimonialData.id = Date.now();
-    testimonialData.createdAt = new Date().toISOString();
-    testimonials.push(testimonialData);
-    localStorage.setItem("nashTestimonials", JSON.stringify(testimonials));
-
-    return {
-      success: true,
-      message:
-        "Thank you for your testimonial! It will be reviewed and published soon.",
-    };
-  } catch (error) {
-    console.error("Error saving testimonial to localStorage:", error);
-    return {
-      success: false,
-      message: "Error saving testimonial. Please try again.",
-    };
-  }
-}
-
-function initContactFormWithSocialMedia() {
-  const contactForm = document.getElementById("contactForm");
-  const formStatus = document.getElementById("formStatus");
-  const socialMediaModal = document.getElementById("socialMediaModal");
-  const sendFeedbackBtn = document.getElementById("sendFeedbackBtn");
-  const closeSocialModal = document.getElementById("closeSocialModal");
-  const cancelSocial = document.getElementById("cancelSocial");
-  const confirmPlatforms = document.getElementById("confirmPlatforms");
-
-  if (!contactForm || !sendFeedbackBtn) return;
-
-  let formData = null;
-
-  // Handle form submission
-  sendFeedbackBtn.addEventListener("click", function (e) {
-    e.preventDefault();
-
-    // Get form values
-    const name = document.getElementById("name").value.trim();
-    const email = document.getElementById("email").value.trim();
-    const phone = document.getElementById("phone").value.trim();
-    const service = document.getElementById("service").value;
-    const budget = document.getElementById("budget").value;
-    const message = document.getElementById("message").value.trim();
-    const newsletterOptIn =
-      document.getElementById("newsletterOptIn")?.checked || false;
-    const agreeTerms = document.getElementById("agreeTerms")?.checked || false;
-
-    // Basic validation
-    if (!name || !email || !message) {
-      showFormStatus("Please fill in all required fields.", "error");
-      return;
-    }
-
-    if (!isValidEmail(email)) {
-      showFormStatus("Please enter a valid email address.", "error");
-      return;
-    }
-
-    if (!agreeTerms) {
-      showFormStatus(
-        "You must agree to receive communication via selected platforms.",
-        "error",
-      );
-      return;
-    }
-
-    // Get service price
-    const serviceSelect = document.getElementById("service");
-    const selectedOption = serviceSelect.options[serviceSelect.selectedIndex];
-    const servicePrice = selectedOption?.dataset.price || "";
-
-    // Save form data temporarily
-    formData = {
-      name,
-      email,
-      phone: phone || "Not provided",
-      service: service || "Not specified",
-      servicePrice: servicePrice,
-      budget: budget || "Not specified",
-      message,
-      newsletterOptIn,
-      date: new Date().toLocaleString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    };
-
-    // Show social media platform selection modal
-    if (socialMediaModal) {
-      socialMediaModal.style.display = "flex";
-      // Reset checkboxes
-      document
-        .querySelectorAll('input[name="contact-platform"]')
-        .forEach((cb) => {
-          cb.checked = false;
-        });
-    } else {
-      // If modal doesn't exist, send directly
-      sendContactForm([]);
-    }
   });
+  slider.replaceChildren(...slides);
 
-  // Close social media modal
-  if (closeSocialModal) {
-    closeSocialModal.addEventListener("click", () => {
-      if (socialMediaModal) socialMediaModal.style.display = "none";
-    });
-  }
-
-  if (cancelSocial) {
-    cancelSocial.addEventListener("click", () => {
-      if (socialMediaModal) socialMediaModal.style.display = "none";
-    });
-  }
-
-  // Close modal on outside click
-  window.addEventListener("click", (e) => {
-    if (socialMediaModal && e.target === socialMediaModal) {
-      socialMediaModal.style.display = "none";
-    }
-  });
-
-  // Confirm platform selection and send message
-  if (confirmPlatforms) {
-    confirmPlatforms.addEventListener("click", async function () {
-      // Get selected platforms
-      const selectedPlatforms = Array.from(
-        document.querySelectorAll('input[name="contact-platform"]:checked'),
-      ).map((cb) => cb.value);
-
-      if (selectedPlatforms.length === 0) {
-        alert("Please select at least one contact platform.");
-        return;
-      }
-
-      // Send contact form
-      await sendContactForm(selectedPlatforms);
-    });
-  }
-
-  async function sendContactForm(selectedPlatforms) {
-    if (!formData) return;
-
-    // Update button state
-    const originalText = confirmPlatforms
-      ? confirmPlatforms.innerHTML
-      : "Sending...";
-    if (confirmPlatforms) {
-      confirmPlatforms.innerHTML =
-        '<i class="fas fa-spinner fa-spin"></i> Sending...';
-      confirmPlatforms.disabled = true;
-    }
-
-    try {
-      // Add platforms to form data
-      formData.platforms = selectedPlatforms;
-
-      // Prepare message for different platforms
-      const contactMessage = prepareContactMessage(formData, selectedPlatforms);
-
-      // Send to backend
-      const backendResult = await submitContactFormToBackend(formData);
-
-      // Send to selected platforms
-      await sendViaPlatforms(selectedPlatforms, contactMessage);
-
-      // Show success message
-      showFormStatus(
-        `Thank you ${formData.name}! ${backendResult.message} We'll contact you via ${selectedPlatforms.join(", ")} within 24 hours.`,
-        "success",
-      );
-
-      // Close modal
-      if (socialMediaModal) socialMediaModal.style.display = "none";
-
-      // Reset form
-      contactForm.reset();
-    } catch (error) {
-      console.error("Form submission error:", error);
-      showFormStatus(
-        `Sorry ${formData.name}, there was an error sending your message. Please try again or contact us directly.`,
-        "error",
-      );
-    } finally {
-      // Reset button state
-      if (confirmPlatforms) {
-        confirmPlatforms.innerHTML = originalText;
-        confirmPlatforms.disabled = false;
-      }
-      formData = null;
-    }
-  }
-
-  function prepareContactMessage(data, platforms) {
-    return `
-🌟 *New Project Inquiry - Nash Digitech Solutions* 🌟
-
-*Name:* ${data.name}
-*Email:* ${data.email}
-*Phone:* ${data.phone}
-*Service Needed:* ${data.service} ${data.servicePrice}
-*Budget Range:* ${data.budget}
-*Preferred Contact:* ${platforms.join(", ")}
-
-*Project Details:*
-${data.message}
-
-*Date Submitted:* ${data.date}
-${data.newsletterOptIn ? "\n✅ Subscribed to newsletter" : ""}
-        `.trim();
-  }
-
-  async function sendViaPlatforms(platforms, message) {
-    for (const platform of platforms) {
-      await sendViaPlatform(platform, message);
-    }
-  }
-
-  function sendViaPlatform(platform, message) {
-    return new Promise((resolve) => {
-      try {
-        switch (platform) {
-          case "whatsapp":
-            window.open(
-              `https://wa.me/263787182780?text=${encodeURIComponent(message)}`,
-              "_blank",
-            );
-            break;
-          case "telegram":
-            window.open(
-              `https://t.me/nashdigitech?text=${encodeURIComponent(message)}`,
-              "_blank",
-            );
-            break;
-          case "instagram":
-            window.open(`https://www.instagram.com/nashdigitech`, "_blank");
-            break;
-          case "facebook":
-            window.open(`https://www.facebook.com/nashdigitech`, "_blank");
-            break;
-          case "twitter":
-            window.open(
-              `https://twitter.com/messages/compose?recipient_id=nashdigitech&text=${encodeURIComponent(message)}`,
-              "_blank",
-            );
-            break;
-          case "linkedin":
-            window.open(
-              `https://www.linkedin.com/company/nash-digitech`,
-              "_blank",
-            );
-            break;
-          case "tiktok":
-            window.open(`https://www.tiktok.com/@nashdigitech`, "_blank");
-            break;
-          case "signal":
-            window.open(`https://signal.me/#p/nashdigitech`, "_blank");
-            break;
-          case "skype":
-            window.open(`skype:nashdigitech?chat`, "_blank");
-            break;
-          case "zoom":
-            window.open(`https://zoom.us/`, "_blank");
-            break;
-          case "email":
-            window.location.href = `mailto:nashdigitechsolutions@gmail.com?subject=New Project Inquiry from ${encodeURIComponent(formData.name)}&body=${encodeURIComponent(message)}`;
-            break;
-          case "phone":
-            window.open("tel:+263787182780", "_blank");
-            break;
-          default:
-            console.log(`Message for ${platform}: ${message}`);
-        }
-        resolve();
-      } catch (error) {
-        console.error(`Error sending via ${platform}:`, error);
-        resolve(); // Continue even if one platform fails
-      }
-    });
-  }
-
-  async function submitContactFormToBackend(contactData) {
-    try {
-      const response = await fetch(`${API_BASE_URL}/contacts`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(contactData),
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        return { success: true, message: data.message };
-      } else {
-        throw new Error(data.message || "Failed to submit contact form");
-      }
-    } catch (error) {
-      console.error("Error submitting contact form to backend:", error);
-
-      // Fallback to localStorage
-      return saveContactToLocalStorage(contactData);
-    }
-  }
-
-  function saveContactToLocalStorage(data) {
-    try {
-      let contacts = JSON.parse(localStorage.getItem("nashContacts") || "[]");
-      contacts.push({
-        ...data,
-        id: Date.now(),
-        timestamp: new Date().toISOString(),
-      });
-      localStorage.setItem("nashContacts", JSON.stringify(contacts));
-
-      return {
-        success: true,
-        message: "Contact form saved locally.",
-      };
-    } catch (error) {
-      console.error("Error saving contact to localStorage:", error);
-      return { success: false, message: "Error saving contact." };
-    }
-  }
-
-  // Helper function to show form status
-  function showFormStatus(message, type) {
-    if (!formStatus) return;
-
-    formStatus.textContent = message;
-    formStatus.className = `form-status ${type}`;
-    formStatus.style.display = "block";
-
-    // Scroll to status message
-    formStatus.scrollIntoView({ behavior: "smooth", block: "center" });
-
-    // Hide status message after 8 seconds
-    setTimeout(() => {
-      formStatus.style.display = "none";
-    }, 8000);
-  }
-}
-
-// ============================================
-// NEWSLETTER FORM
-// ============================================
-
-function initNewsletterForm() {
-  const newsletterForm = document.getElementById("newsletterForm");
-  const newsletterMessage = document.getElementById("newsletterMessage");
-
-  if (!newsletterForm) return;
-
-  newsletterForm.addEventListener("submit", async function (e) {
-    e.preventDefault();
-
-    const email = document.getElementById("newsletterEmail").value.trim();
-
-    if (!email || !isValidEmail(email)) {
-      showNewsletterMessage("Please enter a valid email address.", "error");
-      return;
-    }
-
-    try {
-      const response = await fetch(`${API_BASE_URL}/newsletter/subscribe`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email: email }),
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        showNewsletterMessage(
-          data.message || "Thank you for subscribing to our newsletter!",
-          "success",
-        );
-        document.getElementById("newsletterEmail").value = "";
-      } else {
-        showNewsletterMessage(data.message || "Subscription failed.", "error");
-      }
-    } catch (error) {
-      showNewsletterMessage("Error subscribing. Please try again.", "error");
-    }
-  });
-
-  function showNewsletterMessage(message, type) {
-    if (!newsletterMessage) return;
-
-    newsletterMessage.textContent = message;
-    newsletterMessage.className = `form-message ${type}`;
-    newsletterMessage.style.display = "block";
-
-    // Hide message after 5 seconds
-    setTimeout(() => {
-      newsletterMessage.style.display = "none";
-    }, 5000);
-  }
-}
-
-// ============================================
-// INITIALIZE ALL SYSTEMS
-// ============================================
-
-// Make sure all systems are initialized when DOM is loaded
-document.addEventListener("DOMContentLoaded", function () {
-  // Functions already initialized in the main DOMContentLoaded event
-  // This ensures they're available globally
-});
-
-document.addEventListener("DOMContentLoaded", function () {
-  // Select elements
-  const testimonialModal = document.getElementById(
-    "testimonialSubmissionModal",
+  const dotBtns = list.map((_, i) =>
+    el("button", { type: "button", "aria-label": `Show review ${i + 1}`, "aria-current": String(i === 0) }),
   );
-  const openBtn = document.getElementById("submitTestimonialBtn");
-  const closeBtn = document.getElementById("closeTestimonialModal");
+  dots.replaceChildren(...dotBtns);
+  controls.hidden = list.length < 2;
 
-  // 1. Open Modal when button is clicked
-  if (openBtn) {
-    openBtn.addEventListener("click", () => {
-      testimonialModal.style.display = "flex"; // Ensure your CSS handles 'flex' or 'block'
-      testimonialModal.classList.add("active"); // Good for animations
-    });
-  }
-
-  // 2. Close Modal when 'X' is clicked
-  if (closeBtn) {
-    closeBtn.addEventListener("click", () => {
-      testimonialModal.style.display = "none";
-      testimonialModal.classList.remove("active");
-    });
-  }
-
-  // 3. Close Modal if user clicks outside the content box
-  window.addEventListener("click", (e) => {
-    if (e.target === testimonialModal) {
-      testimonialModal.style.display = "none";
-      testimonialModal.classList.remove("active");
-    }
-  });
-});
-
-// Star Rating Interaction
-const stars = document.querySelectorAll("#testimonialRatingStars i");
-stars.forEach((star) => {
-  star.addEventListener("click", function () {
-    const rating = this.getAttribute("data-rating");
-    document.getElementById("testimonialRating").value = rating;
-
-    stars.forEach((s) => {
-      s.classList.remove("fas", "active");
-      s.classList.add("far");
-      if (s.getAttribute("data-rating") <= rating) {
-        s.classList.remove("far");
-        s.classList.add("fas", "active");
-      }
-    });
-  });
-});
-
-// --- 2. SELECTORS (Matching your HTML exactly) ---
-const testimonialForm = document.getElementById("testimonialSubmissionForm");
-const testimonialModal = document.getElementById("testimonialSubmissionModal");
-const openModalBtn = document.getElementById("submitTestimonialBtn");
-const closeModalBtn = document.getElementById("closeTestimonialModal");
-const ratingStars = document.querySelectorAll("#testimonialRatingStars i");
-const ratingInput = document.getElementById("testimonialRating");
-
-// --- 3. MODAL LOGIC ---
-if (openModalBtn && testimonialModal) {
-  openModalBtn.onclick = () => {
-    testimonialModal.style.display = "flex";
+  let idx = 0;
+  const show = (n) => {
+    idx = (n + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle("active", i === idx));
+    dotBtns.forEach((d, i) => d.setAttribute("aria-current", String(i === idx)));
   };
+  dotBtns.forEach((d, i) => d.addEventListener("click", () => { show(i); restart(); }));
+  $("#tPrev").onclick = () => { show(idx - 1); restart(); };
+  $("#tNext").onclick = () => { show(idx + 1); restart(); };
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const restart = () => {
+    clearInterval(sliderTimer);
+    if (!reduce && slides.length > 1) sliderTimer = setInterval(() => show(idx + 1), 7000);
+  };
+  const wrap = slider.parentElement;
+  wrap.addEventListener("mouseenter", () => clearInterval(sliderTimer));
+  wrap.addEventListener("mouseleave", restart);
+  wrap.addEventListener("focusin", () => clearInterval(sliderTimer));
+  restart();
 }
 
-if (closeModalBtn && testimonialModal) {
-  closeModalBtn.onclick = () => {
-    testimonialModal.style.display = "none";
-  };
+async function loadTestimonials() {
+  if (!$("#testimonialSlider")) return;
+  const statEl = $("#happyClients");
+  try {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/testimonials`, {}, 25000);
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    if (!data.success) throw new Error("bad response");
+    renderTestimonials(Array.isArray(data.testimonials) ? data.testimonials : []);
+    if (statEl) statEl.textContent = String(data.stats?.total ?? data.testimonials.length);
+  } catch (err) {
+    console.warn("Reviews unavailable:", err);
+    $("#testimonialSlider").replaceChildren(
+      el("p", { class: "empty-state", text: "Reviews are temporarily unavailable. Please check back shortly." }),
+    );
+    statEl?.closest("div")?.remove();
+  }
 }
 
-// Close modal if user clicks outside the content box
-window.onclick = (event) => {
-  if (event.target == testimonialModal) {
-    testimonialModal.style.display = "none";
-  }
-};
+function initReviewDialog() {
+  const dialog = $("#reviewDialog");
+  const form = $("#reviewForm");
+  const status = $("#reviewStatus");
+  if (!dialog || !form) return;
 
-// --- 4. STAR RATING LOGIC ---
-ratingStars.forEach((star) => {
-  star.addEventListener("click", () => {
-    const rating = star.getAttribute("data-rating");
-    ratingInput.value = rating;
-
-    // Update visual stars (Solid vs Regular)
-    ratingStars.forEach((s) => {
-      const sRating = s.getAttribute("data-rating");
-      if (sRating <= rating) {
-        s.classList.remove("far");
-        s.classList.add("fas");
-      } else {
-        s.classList.remove("fas");
-        s.classList.add("far");
-      }
-    });
+  $("#openReview")?.addEventListener("click", () => {
+    status.className = "form-status";
+    dialog.showModal();
   });
-});
+  $("[data-close]", dialog).addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
 
-// --- 5. SUBMISSION LOGIC ---
-if (testimonialForm) {
-  testimonialForm.addEventListener("submit", async function (e) {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const fd = new FormData(form);
+    const say = (msg, type) => { status.textContent = msg; status.className = `form-status show ${type}`; };
 
-    const submitBtn = testimonialForm.querySelector('button[type="submit"]');
-    const originalBtnText = submitBtn.innerHTML;
-
-    // UI Feedback
-    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
-    submitBtn.disabled = true;
-
-    const testimonialData = {
-      name: document.getElementById("testimonialName").value.trim(),
-      position:
-        document.getElementById("testimonialPosition").value.trim() || "Client",
-      country: document.getElementById("testimonialCountry").value.trim(),
-      rating: parseInt(ratingInput.value) || 5,
-      testimonial: document.getElementById("testimonialText").value.trim(),
-      email: document.getElementById("testimonialEmail").value.trim(),
-      status: "pending",
-    };
-
-    // Validate Rating
-    if (!ratingInput.value) {
-      alert("Please select a star rating!");
-      submitBtn.innerHTML = originalBtnText;
-      submitBtn.disabled = false;
+    if (!form.checkValidity() || !fd.get("rating")) {
+      if (!fd.get("rating")) return say("Please choose a star rating.", "error");
+      form.reportValidity();
       return;
     }
+    const email = String(fd.get("email") || "").trim();
+    if (email && !isValidEmail(email)) return say("Please enter a valid email address or leave it blank.", "error");
 
+    const btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    btn.textContent = "Submitting…";
     try {
-      const response = await fetch(`${API_BASE_URL}/testimonials`, {
+      const res = await fetchWithTimeout(`${API_BASE_URL}/testimonials`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(testimonialData),
-      });
-
-      const result = await response.json();
-
-      if (response.ok && result.success) {
-        alert("✅ Success: Your testimonial has been submitted for review!");
-        testimonialModal.style.display = "none";
-        testimonialForm.reset();
-
-        // Reset stars visual
-        ratingStars.forEach((s) => {
-          s.classList.remove("fas");
-          s.classList.add("far");
-        });
-        ratingInput.value = "";
-      } else {
-        alert("❌ Error: " + (result.message || "Something went wrong."));
-      }
-    } catch (error) {
-      console.error("Submission failed:", error);
-      alert(
-        "❌ Connection error: Could not reach the backend server at " +
-          API_BASE_URL,
-      );
+        body: JSON.stringify({
+          name: String(fd.get("name")).trim(),
+          position: String(fd.get("position") || "").trim(),
+          country: String(fd.get("country")).trim(),
+          rating: Number(fd.get("rating")),
+          testimonial: String(fd.get("testimonial")).trim(),
+          email,
+          consent: true,
+        }),
+      }, 25000);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) throw new Error(data.message || "Submission failed");
+      form.reset();
+      say("Thank you! Your review has been received and will appear once it has been checked.", "success");
+    } catch (err) {
+      say(`Sorry, we couldn't submit your review right now (${err.message}). Please try again later.`, "error");
     } finally {
-      submitBtn.innerHTML = originalBtnText;
-      submitBtn.disabled = false;
+      btn.disabled = false;
+      btn.textContent = "Submit review";
     }
   });
 }
+
+/* ---------------- Contact & newsletter ---------------- */
+
+function initContactForm() {
+  const form = $("#contactForm");
+  const status = $("#formStatus");
+  if (!form) return;
+
+  const say = (msg, type, actions = []) => {
+    status.replaceChildren(el("span", { text: msg }), ...actions);
+    status.className = `form-status show ${type}`;
+    status.focus({ preventScroll: true });
+    status.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+
+  const setInvalid = (input, bad) => input.setAttribute("aria-invalid", String(bad));
+  $$("input, select, textarea", form).forEach((i) => i.addEventListener("input", () => setInvalid(i, false)));
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    if (fd.get("website")) { form.reset(); return say("Thank you! Your message has been sent.", "success"); } // bot honeypot
+
+    const data = {
+      name: String(fd.get("name") || "").trim(),
+      email: String(fd.get("email") || "").trim(),
+      phone: String(fd.get("phone") || "").trim(),
+      service: String(fd.get("service") || ""),
+      budget: String(fd.get("budget") || ""),
+      message: String(fd.get("message") || "").trim(),
+      platforms: fd.getAll("platforms").map(String),
+      newsletterOptIn: fd.get("newsletterOptIn") === "on",
+      privacyConsent: fd.get("privacyConsent") === "on",
+    };
+
+    const errors = [];
+    if (!data.name) errors.push(["name", "your name"]);
+    if (!isValidEmail(data.email)) errors.push(["email", "a valid email"]);
+    if (!data.service) errors.push(["service", "a service"]);
+    if (data.message.length < 10) errors.push(["message", "a few details about your project"]);
+    errors.forEach(([id]) => setInvalid($("#" + id), true));
+    if (errors.length) {
+      $("#" + errors[0][0]).focus();
+      return say(`Please add ${errors.map((x) => x[1]).join(", ")}.`, "error");
+    }
+    if (!data.privacyConsent) return say("Please agree to the Privacy Policy so we can respond to your enquiry.", "error");
+    if (!data.platforms.length) data.platforms = ["email"];
+
+    const serviceLabel = $("#service").selectedOptions[0]?.textContent.trim() || data.service;
+    const waText = `Hello Nash Digitech! I'm ${data.name}. I'm interested in: ${serviceLabel}.\n\n${data.message}`;
+    const waBtn = () => el("a", {
+      class: "btn btn-whatsapp btn-sm",
+      href: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waText)}`,
+      target: "_blank", rel: "noopener noreferrer",
+    }, el("i", { class: "fab fa-whatsapp", "aria-hidden": "true" }), " Continue on WhatsApp");
+
+    const btn = $("#contactSubmit");
+    const original = btn.innerHTML;
+    btn.disabled = true;
+    btn.textContent = "Sending…";
+    try {
+      const res = await fetchWithTimeout(`${API_BASE_URL}/contacts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      }, 30000);
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || !out.success) throw new Error(out.message || `Server error ${res.status}`);
+      form.reset();
+      say(
+        `Thanks ${data.name.split(" ")[0]}! We've received your enquiry and will contact you via ${data.platforms.join(", ")} within one business day.`,
+        "success",
+        data.platforms.includes("whatsapp") ? [el("br"), waBtn()] : [],
+      );
+    } catch (err) {
+      console.error("Contact form:", err);
+      const mail = el("a", {
+        class: "btn btn-ghost btn-sm",
+        href: `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Project enquiry from " + data.name)}&body=${encodeURIComponent(waText)}`,
+      }, "Send by email");
+      say("We couldn't send your message right now. Your details are still in the form — please try again, or reach us directly:", "error", [el("br"), waBtn(), " ", mail]);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = original;
+    }
+  });
+}
+
+function initNewsletter() {
+  const form = $("#newsletterForm");
+  const msg = $("#newsletterMessage");
+  if (!form) return;
+  const say = (t, type) => { msg.textContent = t; msg.className = `form-status show ${type}`; };
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = $("#newsletterEmail").value.trim();
+    if (!isValidEmail(email)) return say("Please enter a valid email address.", "error");
+    const btn = form.querySelector("button");
+    btn.disabled = true;
+    try {
+      const res = await fetchWithTimeout(`${API_BASE_URL}/newsletter/subscribe`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      }, 25000);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) throw new Error(data.message);
+      form.reset();
+      say(data.message || "You're subscribed — thank you!", "success");
+    } catch {
+      say("Subscription failed. Please try again shortly.", "error");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+/* ---------------- Contact menu + AI chat ---------------- */
+
+const SYSTEM_PROMPT = `You are the official AI assistant for Nash Digitech Solutions, a software, design and AI company in Victoria Falls, Zimbabwe (tagline: "From Code to Cognition: Your Complete Technology Partner").
+
+Guidelines:
+- Be concise, warm and professional. Answer only what was asked.
+- Show empathy when a visitor describes a problem, then suggest a solution.
+- Plain text only: no asterisks, no markdown bold. Use short lines and "- " for lists.
+- Prices are starting points, not quotes. Encourage a free consultation for exact pricing.
+- Never invent facts. If unsure, suggest contacting the team.
+- Never ask for passwords, ID numbers or payment card details.
+
+Services and starting prices:
+- Professional website design (up to 15 pages, CMS, responsive): from $250
+- Mobile apps for iOS and Android (Swift, Kotlin, React Native, Flutter): from $500
+- Web-based systems (e-commerce, LMS, payments, dashboards): from $700
+- Enterprise/desktop systems (ERP, CRM, inventory): from $1,000
+- Creative design (logos, brand identity, UI/UX): from $75
+- Digital marketing and support: from $100/month
+- AI and machine learning solutions, technology consulting and skills training: priced per project
+
+Process: Discover (free consultation, written scope) -> Design -> Build in milestones -> Launch with 30-day warranty and optional support. A 50% deposit starts work. Typical timelines: websites 2-4 weeks; apps and systems 6-12 weeks.
+
+Featured projects: BNB-Hunt (accommodation discovery platform), a Legal Document Management System, SchoolSys (school management system).
+Tech: JavaScript, React, React Native, Node.js, Swift, C#/.NET, PHP, MongoDB, SQL Server, SQLite.
+Founder & CEO: Ian Tinashe Dzingira, software engineer.
+Hours (CAT): Mon-Fri 8:00-18:00, Sat 9:00-13:00, emergency support 24/7.
+Contact: phone/WhatsApp +263 78 718 2780, email ${CONTACT_EMAIL}, website https://nashdigitechsolutions.co.zw`;
+
+function initAssistant() {
+  const fab = $("#fabToggle");
+  const menu = $("#fabMenu");
+  const panel = $("#chatPanel");
+  if (!fab || !menu || !panel) return;
+
+  const messages = $("#chatMessages");
+  const form = $("#chatForm");
+  const input = $("#chatInput");
+  const quick = $("#quickReplies");
+  const history = [];
+  let clientChat = null;
+  let busy = false;
+
+  const setMenu = (open) => {
+    menu.classList.toggle("open", open);
+    fab.setAttribute("aria-expanded", String(open));
+    if (open) { $(".badge", fab)?.remove(); $("button, a", menu)?.focus(); }
+  };
+  fab.addEventListener("click", (e) => { e.stopPropagation(); setMenu(!menu.classList.contains("open")); });
+  document.addEventListener("click", (e) => { if (!menu.contains(e.target)) setMenu(false); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (menu.classList.contains("open")) { setMenu(false); fab.focus(); }
+    if (panel.classList.contains("open")) closeChat();
+  });
+
+  const addMsg = (who, text) => {
+    const m = el("div", { class: `msg ${who}`, text });
+    messages.append(m);
+    messages.scrollTop = messages.scrollHeight;
+    return m;
+  };
+
+  const openChat = () => {
+    setMenu(false);
+    panel.classList.add("open");
+    panel.setAttribute("aria-hidden", "false");
+    $(".fab-stack").style.visibility = "hidden";
+    if (!messages.children.length) {
+      addMsg("bot", "Hi! 👋 I'm Nash, the Nash Digitech assistant. I can tell you about our websites, apps, systems and pricing. What are you looking to build?");
+    }
+    fetch(`${API_BASE_URL.replace(/\/api$/, "")}/`, { mode: "cors" }).catch(() => {}); // wake the server
+    setTimeout(() => input.focus(), 250);
+  };
+  const closeChat = () => {
+    panel.classList.remove("open");
+    panel.setAttribute("aria-hidden", "true");
+    $(".fab-stack").style.visibility = "";
+    fab.focus();
+  };
+  $("#openChat").addEventListener("click", openChat);
+  $("#chatClose").addEventListener("click", closeChat);
+
+  const clean = (t) => String(t || "").replace(/\*\*/g, "").replace(/^\s*\*\s+/gm, "- ").trim();
+
+  async function askBackend(message) {
+    const res = await fetchWithTimeout(`${API_BASE_URL}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, history: history.slice(-10) }),
+    }, 20000);
+    if (!res.ok) throw new Error(`backend ${res.status}`);
+    const data = await res.json();
+    if (!data.success || !data.reply) throw new Error("no reply");
+    return data.reply;
+  }
+
+  // Temporary fallback while the backend chat endpoint is rolling out.
+  // Remove secureKey.js and this function once GEMINI_API_KEY is set on the server.
+  async function askClient(message) {
+    if (!clientChat) {
+      const [{ GoogleGenAI }, { CONFIG }] = await Promise.all([
+        import("https://esm.sh/@google/genai@1.44.0"),
+        import("./secureKey.js"),
+      ]);
+      const ai = new GoogleGenAI({ apiKey: CONFIG.GEMINI_API_KEY });
+      clientChat = ai.chats.create({
+        model: "gemini-3-flash-preview",
+        config: { systemInstruction: SYSTEM_PROMPT },
+        history: history.map((h) => ({ role: h.role === "user" ? "user" : "model", parts: [{ text: h.text }] })),
+      });
+    }
+    const r = await clientChat.sendMessage({ message });
+    return r.text;
+  }
+
+  async function send(text) {
+    const message = text.trim().slice(0, 1000);
+    if (!message || busy) return;
+    busy = true;
+    quick.hidden = true;
+    addMsg("user", message);
+    input.value = "";
+    const typing = el("div", { class: "msg bot", "aria-label": "Assistant is typing" },
+      el("span", { class: "typing" }, el("span"), el("span"), el("span")));
+    messages.append(typing);
+    messages.scrollTop = messages.scrollHeight;
+
+    let reply;
+    try {
+      reply = await askBackend(message);
+    } catch (e1) {
+      try { reply = await askClient(message); }
+      catch (e2) { console.warn("Chat unavailable:", e1, e2); }
+    }
+    typing.remove();
+    if (reply) {
+      reply = clean(reply);
+      history.push({ role: "user", text: message }, { role: "assistant", text: reply });
+      addMsg("bot", reply);
+    } else {
+      addMsg("bot", "Sorry, I'm having trouble connecting right now. You can reach the team on WhatsApp at +263 78 718 2780 or by email at " + CONTACT_EMAIL + ".");
+    }
+    busy = false;
+    input.focus();
+  }
+
+  form.addEventListener("submit", (e) => { e.preventDefault(); send(input.value); });
+  $$("button", quick).forEach((b) => b.addEventListener("click", () => send(b.textContent)));
+}
+
+/* ---------------- Boot ---------------- */
+
+function boot() {
+  loadIcons();
+  initTheme();
+  initHeader();
+  initDrawer();
+  initReveal();
+  initConsent();
+  initYear();
+  initServiceFilter();
+  initEstimator();
+  initOpenStatus();
+  initReviewDialog();
+  initContactForm();
+  initNewsletter();
+  initAssistant();
+  loadTestimonials();
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+else boot();

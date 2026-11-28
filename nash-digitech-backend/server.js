@@ -1,477 +1,383 @@
 const express = require("express");
 const cors = require("cors");
+const crypto = require("crypto");
 const mongoose = require("mongoose");
 const rateLimit = require("express-rate-limit");
 const helmet = require("helmet");
-const axios = require("axios"); // Add axios for better HTTP requests
-const OpenAI = require("openai");
 const { GoogleGenAI } = require("@google/genai");
 require("dotenv").config();
 
+/*
+ * Required environment variables (set them in the Render dashboard):
+ *   MONGODB_URI     MongoDB connection string
+ *   ADMIN_KEY       Long random secret used by admin.html (admin API is disabled without it)
+ *   GEMINI_API_KEY  Google Gemini key for the website chat assistant (/api/chat)
+ * Optional:
+ *   GEMINI_MODEL    defaults to gemini-3-flash-preview
+ */
+
 const app = express();
 const PORT = process.env.PORT || 3000;
+const ADMIN_KEY = process.env.ADMIN_KEY || "";
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3-flash-preview";
 
-// Security middleware
+app.set("trust proxy", 1); // Render sits behind a proxy; needed for correct rate limiting
 app.use(helmet());
 app.use(
   cors({
     origin: [
       "https://nashdigitechsolutions.co.zw",
-      "https://iantdzingira.github.io/Nashdigitechsolutions/admin.html",
+      "https://www.nashdigitechsolutions.co.zw",
+      "https://iantdzingira.github.io",
       "http://localhost:5500",
       "http://127.0.0.1:5500",
     ],
-    credentials: true,
+    methods: ["GET", "POST", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "x-admin-key"],
   }),
 );
-app.use(express.json());
+app.use(express.json({ limit: "20kb" }));
 
-// Rate limiting - more generous for chat
-const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100,
-});
+// ---------- Rate limiting ----------
+const limiter = (windowMin, max) =>
+  rateLimit({
+    windowMs: windowMin * 60 * 1000,
+    max,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, message: "Too many requests. Please try again later." },
+  });
 
-const chatLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 50, // Lower limit for chat to prevent abuse
-});
+app.use("/api/", limiter(15, 150));
+const writeLimiter = limiter(60, 10); // public form submissions
+const chatLimiter = limiter(15, 40);
+const adminLimiter = limiter(15, 60);
 
-app.use("/api/", apiLimiter);
-app.use("/api/chat/ai", chatLimiter);
+// ---------- Helpers ----------
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const str = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const isEmail = (v) => typeof v === "string" && v.length <= 200 && EMAIL_RE.test(v);
+const bad = (res, message, code = 400) => res.status(code).json({ success: false, message });
 
-// MongoDB connection
-const MONGODB_URI =
-  process.env.MONGODB_URI || "mongodb://localhost:27017/nash-digitech";
-
-async function connectToDatabase() {
-  try {
-    await mongoose.connect(MONGODB_URI);
-    console.log("✅ Connected to MongoDB");
-    return true;
-  } catch (error) {
-    console.error("❌ MongoDB connection error:", error.message);
-    return false;
+function requireAdmin(req, res, next) {
+  if (!ADMIN_KEY) return bad(res, "Admin API disabled: ADMIN_KEY is not configured on the server.", 503);
+  const given = Buffer.from(String(req.get("x-admin-key") || ""));
+  const expected = Buffer.from(ADMIN_KEY);
+  if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) {
+    return bad(res, "Unauthorized", 401);
   }
+  next();
 }
 
-// Mongoose Schemas
-const testimonialSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  position: String,
-  country: { type: String, required: true },
-  rating: { type: Number, required: true, min: 1, max: 5 },
-  testimonial: { type: String, required: true },
-  status: {
-    type: String,
-    enum: ["pending", "approved", "rejected"],
-    default: "pending",
-  },
-  email: String,
-  createdAt: { type: Date, default: Date.now },
-});
+// ---------- Database ----------
+const MONGODB_URI = process.env.MONGODB_URI || "mongodb://localhost:27017/nash-digitech";
 
-const contactSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  email: { type: String, required: true },
-  phone: String,
-  service: String,
-  servicePrice: String,
-  budget: String,
-  message: { type: String, required: true },
-  platforms: [String],
-  newsletterOptIn: { type: Boolean, default: false },
-  status: {
-    type: String,
-    enum: ["new", "contacted", "in-progress", "completed"],
-    default: "new",
-  },
-  createdAt: { type: Date, default: Date.now },
-});
+const Testimonial = mongoose.model(
+  "Testimonial",
+  new mongoose.Schema({
+    name: { type: String, required: true, maxlength: 80 },
+    position: { type: String, maxlength: 100 },
+    country: { type: String, required: true, maxlength: 60 },
+    rating: { type: Number, required: true, min: 1, max: 5 },
+    testimonial: { type: String, required: true, maxlength: 1000 },
+    status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
+    email: { type: String, maxlength: 200 },
+    consentToPublish: { type: Boolean, default: false },
+    createdAt: { type: Date, default: Date.now },
+  }),
+);
 
-const newsletterSchema = new mongoose.Schema({
-  email: { type: String, required: true, unique: true },
-  subscribedAt: { type: Date, default: Date.now },
-  active: { type: Boolean, default: true },
-});
+const Contact = mongoose.model(
+  "Contact",
+  new mongoose.Schema({
+    name: { type: String, required: true, maxlength: 100 },
+    email: { type: String, required: true, maxlength: 200 },
+    phone: { type: String, maxlength: 30 },
+    service: { type: String, maxlength: 60 },
+    budget: { type: String, maxlength: 30 },
+    message: { type: String, required: true, maxlength: 4000 },
+    platforms: [{ type: String, maxlength: 20 }],
+    newsletterOptIn: { type: Boolean, default: false },
+    privacyConsentAt: Date,
+    status: { type: String, enum: ["new", "contacted", "in-progress", "completed"], default: "new" },
+    createdAt: { type: Date, default: Date.now },
+  }),
+);
 
-const chatSessionSchema = new mongoose.Schema({
-  sessionId: { type: String, required: true, unique: true },
-  messages: [
-    {
-      role: { type: String, enum: ["user", "assistant"], required: true },
-      content: { type: String, required: true },
-      timestamp: { type: Date, default: Date.now },
-    },
-  ],
-  createdAt: { type: Date, default: Date.now },
-  lastActivity: { type: Date, default: Date.now },
-});
+const Newsletter = mongoose.model(
+  "Newsletter",
+  new mongoose.Schema({
+    email: { type: String, required: true, unique: true, lowercase: true, maxlength: 200 },
+    subscribedAt: { type: Date, default: Date.now },
+    active: { type: Boolean, default: true },
+  }),
+);
 
-// Mongoose Models
-const Testimonial = mongoose.model("Testimonial", testimonialSchema);
-const Contact = mongoose.model("Contact", contactSchema);
-const Newsletter = mongoose.model("Newsletter", newsletterSchema);
-const ChatSession = mongoose.model("ChatSession", chatSessionSchema);
+const dbReady = () => mongoose.connection.readyState === 1;
+const requireDb = (req, res, next) => (dbReady() ? next() : bad(res, "Service temporarily unavailable", 503));
 
-// Initialize Database with Sample Data
-async function initializeDatabase() {
-  try {
-    const count = await Testimonial.countDocuments();
-
-    if (count === 0) {
-      const sampleTestimonials = [
-        {
-          name: "Takunda Moyo",
-          position: "CEO, Safari Adventures Zimbabwe",
-          country: "Zimbabwe",
-          rating: 5,
-          testimonial:
-            "Nash Digitech transformed our online presence completely. Our new website increased conversions by 150% in just 3 months. Their team is professional, responsive, and truly understands digital business.",
-          status: "approved",
-        },
-        {
-          name: "Sarah Chidemo",
-          position: "Operations Director, AgriTech Solutions",
-          country: "South Africa",
-          rating: 4,
-          testimonial:
-            "The AI analytics dashboard they built for us has revolutionized how we make business decisions. Real-time insights have improved our operational efficiency by 40%. Exceptional work!",
-          status: "approved",
-        },
-        {
-          name: "Robert Ndlovu",
-          position: "Founder, HealthTech Zimbabwe",
-          country: "Zimbabwe",
-          rating: 5,
-          testimonial:
-            "From concept to launch, the team at Nash Digitech was incredible. Our mobile app has over 10,000 downloads in the first month alone. Their 24/7 support is a game-changer for businesses.",
-          status: "approved",
-        },
-      ];
-
-      await Testimonial.insertMany(sampleTestimonials);
-      console.log("✅ Sample testimonials added");
-    }
-
-    console.log(`📊 Database initialized with ${count} existing testimonials`);
-  } catch (error) {
-    console.error("⚠️ Error initializing database:", error.message);
-  }
-}
-
-// Health check
+// ---------- Public routes ----------
 app.get("/", (req, res) => {
   res.json({
     message: "Nash Digitech Backend API",
     status: "running",
-    version: "1.0.0",
-    mongodb:
-      mongoose.connection.readyState === 1 ? "connected" : "disconnected",
-    endpoints: {
-      testimonials: "/api/testimonials",
-      contacts: "/api/contacts",
-      newsletter: "/api/newsletter/subscribe",
-      stats: "/api/testimonials/stats",
-      chat: "/api/chat/ai",
-    },
+    version: "2.0.0",
+    mongodb: dbReady() ? "connected" : "disconnected",
+    chat: process.env.GEMINI_API_KEY ? "enabled" : "disabled",
   });
 });
+app.get("/api", (req, res) => res.json({ success: true, status: "ok" }));
 
-// Get all approved testimonials
-app.get("/api/testimonials", async (req, res) => {
-  try {
-    const testimonials = await Testimonial.find({ status: "approved" })
-      .sort({ createdAt: -1 })
-      .limit(10);
-
-    // Calculate stats
-    const total = await Testimonial.countDocuments({ status: "approved" });
-    const averageRatingAgg = await Testimonial.aggregate([
-      { $match: { status: "approved" } },
-      { $group: { _id: null, avgRating: { $avg: "$rating" } } },
-    ]);
-
-    const countries = await Testimonial.distinct("country", {
-      status: "approved",
-    });
-
-    res.json({
-      success: true,
-      testimonials,
-      stats: {
-        total,
-        averageRating: averageRatingAgg[0]?.avgRating?.toFixed(1) || "0.0",
-        countriesCount: countries.length,
-      },
-    });
-  } catch (error) {
-    console.error("Error fetching testimonials:", error.message);
-
-    // Fallback to in-memory data
-    const fallbackData = {
-      success: true,
-      testimonials: [
-        {
-          _id: "1",
-          name: "Takunda Moyo",
-          position: "CEO, Safari Adventures Zimbabwe",
-          country: "Zimbabwe",
-          rating: 5,
-          testimonial:
-            "Nash Digitech transformed our online presence completely.",
-          status: "approved",
-          createdAt: new Date(),
-        },
-      ],
-      stats: {
-        total: 1,
-        averageRating: "5.0",
-        countriesCount: 1,
-      },
-    };
-
-    res.json(fallbackData);
-  }
-});
-
-// Submit a new testimonial
-app.post("/api/testimonials", async (req, res) => {
-  try {
-    const testimonial = new Testimonial(req.body);
-    await testimonial.save();
-    res.status(201).json({
-      success: true,
-      message:
-        "Testimonial submitted successfully! It will be reviewed and published soon.",
-      testimonial,
-    });
-  } catch (error) {
-    console.error("Error submitting testimonial:", error.message);
-    res.status(400).json({
-      success: false,
-      message: "Error submitting testimonial. Please try again.",
-      error: error.message,
-    });
-  }
-});
-
-// Submit contact form
-app.post("/api/contacts", async (req, res) => {
-  try {
-    const contact = new Contact(req.body);
-    await contact.save();
-
-    // If newsletter opt-in is true, add to newsletter
-    if (req.body.newsletterOptIn && req.body.email) {
-      try {
-        const newsletter = new Newsletter({ email: req.body.email });
-        await newsletter.save();
-      } catch (newsletterError) {
-        // Ignore duplicate email errors
-        if (newsletterError.code !== 11000) {
-          console.error(
-            "Newsletter subscription error:",
-            newsletterError.message,
-          );
-        }
-      }
-    }
-
-    res.status(201).json({
-      success: true,
-      message:
-        "Contact form submitted successfully! We will contact you via your selected platforms.",
-      contact,
-    });
-  } catch (error) {
-    console.error("Error submitting contact form:", error.message);
-    res.status(400).json({
-      success: false,
-      message: "Error submitting contact form. Please try again.",
-      error: error.message,
-    });
-  }
-});
-
-// Newsletter subscription
-app.post("/api/newsletter/subscribe", async (req, res) => {
-  try {
-    const { email } = req.body;
-
-    if (!email) {
-      return res.status(400).json({
-        success: false,
-        message: "Email is required",
-      });
-    }
-
-    // Check if already subscribed
-    const existing = await Newsletter.findOne({ email });
-    if (existing) {
-      return res.status(200).json({
-        success: true,
-        message: "Already subscribed to newsletter",
-      });
-    }
-
-    const subscriber = new Newsletter({ email });
-    await subscriber.save();
-
-    res.status(201).json({
-      success: true,
-      message: "Successfully subscribed to newsletter",
-    });
-  } catch (error) {
-    if (error.code === 11000) {
-      return res.status(200).json({
-        success: true,
-        message: "Already subscribed to newsletter",
-      });
-    }
-    console.error("Error subscribing to newsletter:", error.message);
-    res.status(400).json({
-      success: false,
-      message: "Error subscribing to newsletter",
-      error: error.message,
-    });
-  }
-});
-
-// Get testimonial statistics
-app.get("/api/testimonials/stats", async (req, res) => {
-  try {
-    const total = await Testimonial.countDocuments({ status: "approved" });
-    const averageRatingAgg = await Testimonial.aggregate([
-      { $match: { status: "approved" } },
-      { $group: { _id: null, avgRating: { $avg: "$rating" } } },
-    ]);
-    const countries = await Testimonial.distinct("country", {
-      status: "approved",
-    });
-
-    res.json({
-      success: true,
-      total,
-      averageRating: averageRatingAgg[0]?.avgRating?.toFixed(1) || "0.0",
-      countriesCount: countries.length,
-      happyClients: total,
-    });
-  } catch (error) {
-    console.error("Error fetching statistics:", error.message);
-
-    // Fallback response
-    res.json({
-      success: true,
-      total: 3,
-      averageRating: "4.7",
-      countriesCount: 2,
-      happyClients: 3,
-    });
-  }
-});
-
-// Admin endpoints
-app.get("/api/admin/testimonials/all", async (req, res) => {
-  try {
-    const testimonials = await Testimonial.find().sort({ createdAt: -1 });
-    res.json({ success: true, testimonials });
-  } catch (error) {
-    res
-      .status(500)
-      .json({ success: false, error: "Error fetching all testimonials" });
-  }
-});
-
-app.get("/api/admin/contacts/all", async (req, res) => {
-  try {
-    const contacts = await Contact.find().sort({ createdAt: -1 });
-    res.json({ success: true, contacts });
-  } catch (error) {
-    res
-      .status(500)
-      .json({ success: false, error: "Error fetching all contacts" });
-  }
-});
-
-// Update testimonial status
-app.patch("/api/admin/testimonials/:id/status", async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { status } = req.body;
-
-    const testimonial = await Testimonial.findByIdAndUpdate(
-      id,
-      { status },
-      { new: true },
-    );
-
-    if (!testimonial) {
-      return res.status(404).json({
-        success: false,
-        message: "Testimonial not found",
-      });
-    }
-
-    res.json({
-      success: true,
-      message: "Status updated successfully",
-      testimonial,
-    });
-  } catch (error) {
-    console.error("Error updating status:", error.message);
-    res.status(400).json({
-      success: false,
-      message: "Error updating status",
-      error: error.message,
-    });
-  }
-});
-
-// Start server
-async function startServer() {
-  const isConnected = await connectToDatabase();
-
-  if (!isConnected) {
-    console.log("⚠️ Starting server without MongoDB connection");
-    console.log("⚠️ Some features will use in-memory storage");
-  }
-
-  await initializeDatabase();
-
-  if (!process.env.GEMINI_API_KEY) {
-    console.log(
-      "⚠️ GEMINI_API_KEY not found. AI chat will use fallback responses.",
-    );
-    console.log(
-      "ℹ️  To enable full AI chat, add GEMINI_API_KEY to your environment variables",
-    );
-  } else {
-    console.log("✅ Gemini API key loaded");
-  }
-
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`🚀 Server running on port ${PORT}`);
-    console.log(`🌐 Health check: http://localhost:${PORT}`);
-    console.log(`🤖 Chat test: http://localhost:${PORT}/api/chat/test`);
-  });
+async function testimonialStats() {
+  const [total, avg, countries] = await Promise.all([
+    Testimonial.countDocuments({ status: "approved" }),
+    Testimonial.aggregate([{ $match: { status: "approved" } }, { $group: { _id: null, avg: { $avg: "$rating" } } }]),
+    Testimonial.distinct("country", { status: "approved" }),
+  ]);
+  return { total, averageRating: avg[0]?.avg?.toFixed(1) || "0.0", countriesCount: countries.length };
 }
 
-app.get("/api/chat/test", (req, res) => {
-  res.json({
-    success: true,
-    message: "Nash Digitech API is active",
-    timestamp: new Date().toISOString(),
-    apikey: process.env.GEMINI_API_KEY ? "✅ Loaded" : "❌ Not Found",
-  });
-});
-// Handle unhandled promise rejections
-process.on("unhandledRejection", (reason, promise) => {
-  console.error("Unhandled Rejection at:", promise, "reason:", reason);
+// Approved testimonials only, and never the reviewer's email.
+app.get("/api/testimonials", requireDb, async (req, res) => {
+  try {
+    const testimonials = await Testimonial.find({ status: "approved" })
+      .select("name position country rating testimonial createdAt")
+      .sort({ createdAt: -1 })
+      .limit(12)
+      .lean();
+    res.json({ success: true, testimonials, stats: await testimonialStats() });
+  } catch (err) {
+    console.error("GET testimonials:", err.message);
+    bad(res, "Could not load testimonials", 500);
+  }
 });
 
-// Start the server
-startServer().catch((error) => {
-  console.error("Failed to start server:", error);
-  process.exit(1);
+app.get("/api/testimonials/stats", requireDb, async (req, res) => {
+  try {
+    const s = await testimonialStats();
+    res.json({ success: true, ...s, happyClients: s.total });
+  } catch (err) {
+    bad(res, "Could not load stats", 500);
+  }
 });
+
+app.post("/api/testimonials", writeLimiter, requireDb, async (req, res) => {
+  const b = req.body || {};
+  const doc = {
+    name: str(b.name, 80),
+    position: str(b.position, 100) || "Client",
+    country: str(b.country, 60),
+    rating: Number(b.rating),
+    testimonial: str(b.testimonial, 1000),
+    email: str(b.email, 200).toLowerCase(),
+    consentToPublish: b.consent === true,
+    status: "pending", // always moderated, never trust the client
+  };
+  if (!doc.name || !doc.country || doc.testimonial.length < 10) return bad(res, "Please complete all required fields.");
+  if (!Number.isInteger(doc.rating) || doc.rating < 1 || doc.rating > 5) return bad(res, "Rating must be 1–5.");
+  if (doc.email && !isEmail(doc.email)) return bad(res, "Invalid email address.");
+  if (!doc.consentToPublish) return bad(res, "Consent to publish is required.");
+  try {
+    await Testimonial.create(doc);
+    res.status(201).json({ success: true, message: "Thank you! Your review will be published after moderation." });
+  } catch (err) {
+    console.error("POST testimonial:", err.message);
+    bad(res, "Could not save your review.", 500);
+  }
+});
+
+app.post("/api/contacts", writeLimiter, requireDb, async (req, res) => {
+  const b = req.body || {};
+  const allowedPlatforms = ["email", "whatsapp", "phone", "instagram", "facebook", "twitter", "youtube"];
+  const doc = {
+    name: str(b.name, 100),
+    email: str(b.email, 200).toLowerCase(),
+    phone: str(b.phone, 30),
+    service: str(b.service, 60),
+    budget: str(b.budget, 30),
+    message: str(b.message, 4000),
+    platforms: Array.isArray(b.platforms) ? b.platforms.filter((p) => allowedPlatforms.includes(p)).slice(0, 7) : [],
+    newsletterOptIn: b.newsletterOptIn === true,
+  };
+  if (!doc.name || !isEmail(doc.email) || !doc.message) return bad(res, "Please complete all required fields.");
+  if (b.privacyConsent !== true) return bad(res, "Privacy consent is required.");
+  doc.privacyConsentAt = new Date();
+  try {
+    await Contact.create(doc);
+    if (doc.newsletterOptIn) {
+      await Newsletter.updateOne({ email: doc.email }, { $set: { active: true }, $setOnInsert: { subscribedAt: new Date() } }, { upsert: true });
+    }
+    res.status(201).json({ success: true, message: "Enquiry received." });
+  } catch (err) {
+    console.error("POST contact:", err.message);
+    bad(res, "Could not send your message.", 500);
+  }
+});
+
+app.post("/api/newsletter/subscribe", writeLimiter, requireDb, async (req, res) => {
+  const email = str(req.body?.email, 200).toLowerCase();
+  if (!isEmail(email)) return bad(res, "Please provide a valid email address.");
+  try {
+    await Newsletter.updateOne({ email }, { $set: { active: true }, $setOnInsert: { subscribedAt: new Date() } }, { upsert: true });
+    res.status(201).json({ success: true, message: "You're subscribed — thank you!" });
+  } catch (err) {
+    console.error("Newsletter:", err.message);
+    bad(res, "Could not subscribe right now.", 500);
+  }
+});
+
+app.post("/api/newsletter/unsubscribe", writeLimiter, requireDb, async (req, res) => {
+  const email = str(req.body?.email, 200).toLowerCase();
+  if (!isEmail(email)) return bad(res, "Please provide a valid email address.");
+  await Newsletter.deleteOne({ email }).catch(() => {});
+  // Same response whether or not the address existed (no enumeration).
+  res.json({ success: true, message: "If that address was subscribed, it has been removed." });
+});
+
+// ---------- AI chat proxy (keeps the Gemini key off the browser) ----------
+const SYSTEM_PROMPT = `You are the official AI assistant for Nash Digitech Solutions, a software, design and AI company in Victoria Falls, Zimbabwe (tagline: "From Code to Cognition: Your Complete Technology Partner").
+
+Guidelines:
+- Be concise, warm and professional. Answer only what was asked.
+- Show empathy when a visitor describes a problem, then suggest a solution.
+- Plain text only: no asterisks, no markdown bold. Use short lines and "- " for lists.
+- Prices are starting points, not quotes. Encourage a free consultation for exact pricing.
+- Never invent facts. If unsure, suggest contacting the team.
+- Never ask for passwords, ID numbers or payment card details.
+
+Services and starting prices:
+- Professional website design (up to 15 pages, CMS, responsive): from $250
+- Mobile apps for iOS and Android (Swift, Kotlin, React Native, Flutter): from $500
+- Web-based systems (e-commerce, LMS, payments, dashboards): from $700
+- Enterprise/desktop systems (ERP, CRM, inventory): from $1,000
+- Creative design (logos, brand identity, UI/UX): from $75
+- Digital marketing and support: from $100/month
+- AI and machine learning solutions, technology consulting and skills training: priced per project
+
+Process: Discover (free consultation, written scope) -> Design -> Build in milestones -> Launch with 30-day warranty and optional support. A 50% deposit starts work. Typical timelines: websites 2-4 weeks; apps and systems 6-12 weeks.
+
+Featured projects: BNB-Hunt (accommodation discovery platform), a Legal Document Management System, SchoolSys (school management system).
+Tech: JavaScript, React, React Native, Node.js, Swift, C#/.NET, PHP, MongoDB, SQL Server, SQLite.
+Founder & CEO: Ian Tinashe Dzingira, software engineer.
+Hours (CAT): Mon-Fri 8:00-18:00, Sat 9:00-13:00, emergency support 24/7.
+Contact: phone/WhatsApp +263 78 718 2780, email nashdigitechsolutions@gmail.com, website https://nashdigitechsolutions.co.zw`;
+
+const genai = process.env.GEMINI_API_KEY ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }) : null;
+
+app.post("/api/chat", chatLimiter, async (req, res) => {
+  if (!genai) return bad(res, "Chat is not configured.", 503);
+  const message = str(req.body?.message, 1000);
+  if (!message) return bad(res, "Message is required.");
+  const history = (Array.isArray(req.body?.history) ? req.body.history : [])
+    .slice(-10)
+    .map((h) => ({ role: h?.role === "user" ? "user" : "model", parts: [{ text: str(h?.text, 2000) }] }))
+    .filter((h) => h.parts[0].text);
+  try {
+    const result = await genai.models.generateContent({
+      model: GEMINI_MODEL,
+      contents: [...history, { role: "user", parts: [{ text: message }] }],
+      config: { systemInstruction: SYSTEM_PROMPT, maxOutputTokens: 800 },
+    });
+    // Chats are not stored on the server.
+    res.json({ success: true, reply: result.text || "" });
+  } catch (err) {
+    console.error("Chat:", err.message);
+    bad(res, "The assistant is unavailable right now.", 502);
+  }
+});
+
+// ---------- Admin routes (require x-admin-key) ----------
+const admin = express.Router();
+admin.use(adminLimiter, requireAdmin, requireDb);
+
+admin.get("/verify", (req, res) => res.json({ success: true }));
+
+admin.get("/testimonials/all", async (req, res) => {
+  const testimonials = await Testimonial.find().sort({ createdAt: -1 }).lean();
+  res.json({ success: true, testimonials });
+});
+
+admin.patch("/testimonials/:id/status", async (req, res) => {
+  const { status } = req.body || {};
+  if (!["pending", "approved", "rejected"].includes(status)) return bad(res, "Invalid status");
+  if (!mongoose.isValidObjectId(req.params.id)) return bad(res, "Invalid id");
+  const t = await Testimonial.findByIdAndUpdate(req.params.id, { status }, { new: true });
+  if (!t) return bad(res, "Testimonial not found", 404);
+  res.json({ success: true, message: "Status updated", testimonial: t });
+});
+
+admin.delete("/testimonials/:id", async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return bad(res, "Invalid id");
+  await Testimonial.findByIdAndDelete(req.params.id);
+  res.json({ success: true, message: "Testimonial deleted" });
+});
+
+admin.get("/contacts/all", async (req, res) => {
+  const contacts = await Contact.find().sort({ createdAt: -1 }).lean();
+  res.json({ success: true, contacts });
+});
+
+admin.patch("/contacts/:id/status", async (req, res) => {
+  const { status } = req.body || {};
+  if (!["new", "contacted", "in-progress", "completed"].includes(status)) return bad(res, "Invalid status");
+  if (!mongoose.isValidObjectId(req.params.id)) return bad(res, "Invalid id");
+  const c = await Contact.findByIdAndUpdate(req.params.id, { status }, { new: true });
+  if (!c) return bad(res, "Contact not found", 404);
+  res.json({ success: true, contact: c });
+});
+
+// Right to erasure: delete an enquiry.
+admin.delete("/contacts/:id", async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return bad(res, "Invalid id");
+  await Contact.findByIdAndDelete(req.params.id);
+  res.json({ success: true, message: "Contact deleted" });
+});
+
+// Data subject requests: export or erase everything held for an email address.
+admin.get("/data-subject", async (req, res) => {
+  const email = str(req.query.email, 200).toLowerCase();
+  if (!isEmail(email)) return bad(res, "Valid email required");
+  const [contacts, testimonials, newsletter] = await Promise.all([
+    Contact.find({ email }).lean(),
+    Testimonial.find({ email }).lean(),
+    Newsletter.find({ email }).lean(),
+  ]);
+  res.json({ success: true, email, contacts, testimonials, newsletter });
+});
+
+admin.delete("/data-subject", async (req, res) => {
+  const email = str(req.query.email, 200).toLowerCase();
+  if (!isEmail(email)) return bad(res, "Valid email required");
+  const [c, t, n] = await Promise.all([
+    Contact.deleteMany({ email }),
+    Testimonial.deleteMany({ email }),
+    Newsletter.deleteMany({ email }),
+  ]);
+  res.json({ success: true, deleted: { contacts: c.deletedCount, testimonials: t.deletedCount, newsletter: n.deletedCount } });
+});
+
+app.use("/api/admin", admin);
+
+// ---------- Errors ----------
+app.use((req, res) => bad(res, "Not found", 404));
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  console.error("Unhandled:", err.message);
+  bad(res, err.type === "entity.too.large" ? "Request too large" : "Server error", err.status || 500);
+});
+
+process.on("unhandledRejection", (reason) => console.error("Unhandled rejection:", reason));
+
+async function start() {
+  try {
+    await mongoose.connect(MONGODB_URI);
+    console.log("✅ Connected to MongoDB");
+  } catch (err) {
+    console.error("❌ MongoDB connection error:", err.message);
+  }
+  if (!ADMIN_KEY) console.warn("⚠️ ADMIN_KEY not set — admin API disabled");
+  if (!genai) console.warn("⚠️ GEMINI_API_KEY not set — /api/chat disabled");
+  app.listen(PORT, "0.0.0.0", () => console.log(`🚀 Server running on port ${PORT}`));
+}
+
+start();
