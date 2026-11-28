@@ -2,7 +2,7 @@
    Nash Digitech Solutions — site script (no dependencies)
    ========================================================================== */
 
-const API_BASE_URL = "https://nashdigitechsolutions-backend.onrender.com/api";
+const API_BASE_URL = "https://api.nashdigitechsolutions.co.zw/api";
 const WHATSAPP_NUMBER = "263787182780";
 const CONTACT_EMAIL = "nashdigitechsolutions@gmail.com";
 
