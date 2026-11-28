@@ -1,0 +1,5 @@
+# Add to plugd's deploy/hetzner/Caddyfile (in the Plugd.Api repo), then `caddy validate` before reload.
+api.nashdigitechsolutions.co.zw {
+	encode gzip
+	reverse_proxy nash-api:3000
+}

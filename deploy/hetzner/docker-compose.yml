@@ -1,0 +1,23 @@
+# Nash Digitech backend on the shared Hetzner box (alongside plugd).
+# Lives in /opt/nash — NOT /opt/plugd (plugd deploys overwrite that folder).
+# Caddy (owned by plugd) reaches this container as nash-api:3000 over the shared edge network.
+services:
+  nash-api:
+    build: ../../nash-digitech-backend
+    image: nash-api:latest
+    container_name: nash-api
+    restart: unless-stopped
+    env_file: .env          # MONGODB_URI, ADMIN_KEY, GEMINI_API_KEY (see .env.example)
+    environment:
+      PORT: "3000"
+    networks: [edge]        # deliberately NOT on plugd's internal data network
+    mem_limit: 256m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+networks:
+  edge:
+    external: true
+    name: hetzner_edge
