@@ -299,7 +299,7 @@ function initOpenStatus() {
       (day === "Sat" && mins >= 540 && mins < 780);
     out.innerHTML = "";
     out.append(
-      el("span", { text: open ? "● Open now" : "● Closed now", style: `color: var(${open ? "--success" : "--muted"}); font-weight: 600` }),
+      el("span", { text: open ? "● Open now" : "● Closed now", class: open ? "status-open" : "status-closed" }),
       open ? " — we typically reply within a few hours." : " — leave a message and we'll reply next business day.",
     );
   } catch { /* Intl not available */ }
@@ -493,7 +493,7 @@ function initContactForm() {
     if (!data.platforms.length) data.platforms = ["email"];
 
     const serviceLabel = $("#service").selectedOptions[0]?.textContent.trim() || data.service;
-    const waText = `Hello Nash Digitech! I'm ${data.name}. I'm interested in: ${serviceLabel}.\n\n${data.message}`;
+    const waText = `Hello Nash Digitech Solutions! I'm ${data.name}. I'm interested in: ${serviceLabel}.\n\n${data.message}`;
     const waBtn = () => el("a", {
       class: "btn btn-whatsapp btn-sm",
       href: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waText)}`,
@@ -603,7 +603,7 @@ function initAssistant() {
     panel.setAttribute("aria-hidden", "false");
     $(".fab-stack").style.visibility = "hidden";
     if (!messages.children.length) {
-      addMsg("bot", "Hi! 👋 I'm Nash, the Nash Digitech assistant. I can tell you about our websites, apps, systems and pricing. What are you looking to build?");
+      addMsg("bot", "Hi! 👋 I'm the Nash Digitech Solutions AI assistant. I can tell you about our websites, apps, systems and pricing. What are you looking to build?");
     }
     fetch(`${API_BASE_URL.replace(/\/api$/, "")}/`, { mode: "cors" }).catch(() => {}); // wake the server
     setTimeout(() => input.focus(), 250);

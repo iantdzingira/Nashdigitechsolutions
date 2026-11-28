@@ -55,7 +55,7 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
     />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=60826c0b" />
 
     <script type="application/ld+json">
       {
@@ -103,7 +103,7 @@
             <source srcset="logo-96.webp" type="image/webp" />
             <img src="logo-96.png" alt="" width="38" height="38" />
           </picture>
-          <span class="logo-text"><span>Nash</span> Digitech</span>
+          <span class="logo-text"><span>Nash</span> Digitech Solutions</span>
         </a>
 
         <nav aria-label="Primary">
@@ -133,7 +133,7 @@
     <!-- Mobile drawer -->
     <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu">
       <div class="drawer-header">
-        <span class="logo"><span>Nash</span> Digitech</span>
+        <span class="logo"><span>Nash</span> Digitech Solutions</span>
         <button class="icon-btn" id="menuClose" type="button" aria-label="Close menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
@@ -356,7 +356,7 @@
                 <li><i class="fas fa-check" aria-hidden="true"></i> Monthly maintenance &amp; backups</li>
                 <li><i class="fas fa-check" aria-hidden="true"></i> Phone, email &amp; chat support</li>
               </ul>
-              <div class="price-row"><div><small>Starting at</small><strong>$100<span style="font-size: 0.9rem; font-weight: 600">/mo</span></strong></div><a class="btn btn-ghost btn-sm" href="#contact" data-service="digital-marketing">Enquire</a></div>
+              <div class="price-row"><div><small>Starting at</small><strong>$100<span class="price-unit">/mo</span></strong></div><a class="btn btn-ghost btn-sm" href="#contact" data-service="digital-marketing">Enquire</a></div>
             </article>
           </div>
         </div>
@@ -568,7 +568,7 @@
           <div class="contact-grid">
             <div class="contact-aside reveal">
               <div class="card">
-                <div class="contact-aside" style="gap: 22px">
+                <div class="contact-list">
                   <div class="contact-item">
                     <div class="card-icon"><i class="fas fa-phone" aria-hidden="true"></i></div>
                     <div><h3>Call or WhatsApp</h3><a href="tel:+263787182780">+263 78 718 2780</a></div>
@@ -585,17 +585,17 @@
               </div>
 
               <div class="card">
-                <h3 style="font-size: 1rem">Business hours <small style="color: var(--muted); font-weight: 500">(CAT, UTC+2)</small></h3>
+                <h3 class="card-title">Business hours <small>(CAT, UTC+2)</small></h3>
                 <ul class="hours">
                   <li><span>Monday – Friday</span><strong>8:00 – 18:00</strong></li>
                   <li><span>Saturday</span><strong>9:00 – 13:00</strong></li>
                   <li><span>Emergency support</span><strong>24/7</strong></li>
                 </ul>
-                <p id="openStatus" class="hint" style="margin-top: 12px"></p>
+                <p id="openStatus" class="hint open-status"></p>
               </div>
 
               <div class="card">
-                <h3 style="font-size: 1rem">Follow us</h3>
+                <h3 class="card-title">Follow us</h3>
                 <div class="social-row">
                   <a href="https://wa.me/263787182780" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
                   <a href="https://www.instagram.com/nashdigitechsolutions" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
@@ -731,7 +731,7 @@
           <textarea class="input" id="rText" name="testimonial" rows="4" minlength="20" maxlength="1000" required></textarea>
         </div>
         <div class="field">
-          <label for="rEmail">Email <small style="color: var(--muted); font-weight: 400">(optional, never published)</small></label>
+          <label for="rEmail">Email <small class="optional">(optional, never published)</small></label>
           <input class="input" type="email" id="rEmail" name="email" autocomplete="email" maxlength="200" />
           <p class="hint">Only used to verify you're a genuine client.</p>
         </div>
@@ -753,7 +753,7 @@
         <div class="fab-menu" id="fabMenu" role="menu" aria-label="Contact options">
           <p>Talk to us</p>
           <button type="button" role="menuitem" id="openChat"><i class="fas fa-robot" aria-hidden="true"></i> Ask our AI assistant</button>
-          <a role="menuitem" href="https://wa.me/263787182780?text=Hello%20Nash%20Digitech!%20I'd%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+          <a role="menuitem" href="https://wa.me/263787182780?text=Hello%20Nash%20Digitech%20Solutions!%20I'd%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>
           <a role="menuitem" href="https://m.me/61584904127188" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook-messenger" aria-hidden="true"></i> Messenger</a>
           <a role="menuitem" href="mailto:nashdigitechsolutions@gmail.com"><i class="fas fa-envelope" aria-hidden="true"></i> Email</a>
           <a role="menuitem" href="tel:+263787182780"><i class="fas fa-phone" aria-hidden="true"></i> Call us</a>
@@ -768,7 +768,7 @@
     <section class="chat-panel" id="chatPanel" role="dialog" aria-labelledby="chatTitle" aria-hidden="true">
       <div class="chat-head">
         <img src="logo-96.webp" alt="" width="38" height="38" />
-        <div><strong id="chatTitle">Nash AI assistant</strong><small>Usually replies instantly</small></div>
+        <div><strong id="chatTitle">Nash Digitech Solutions</strong><small>AI assistant · replies instantly</small></div>
         <button class="icon-btn" type="button" id="chatClose" aria-label="Close chat">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
@@ -789,7 +789,7 @@
 
     <!-- Privacy notice -->
     <div class="consent" id="consent" role="region" aria-label="Privacy notice" hidden>
-      <h2><i class="fas fa-shield-halved" aria-hidden="true" style="color: var(--primary)"></i> Your privacy</h2>
+      <h2><i class="fas fa-shield-halved" aria-hidden="true"></i> Your privacy</h2>
       <p>We don't use advertising or tracking cookies. We only store a few settings on your device (like your theme and this choice) so the site works properly. Read our <a href="privacy.html#cookies">Privacy Policy</a>.</p>
       <div class="consent-actions">
         <button class="btn btn-primary btn-sm" type="button" data-consent="accepted">Got it</button>
@@ -802,7 +802,7 @@
       <div class="container">
         <div class="footer-grid">
           <div>
-            <a href="#home" class="logo"><img src="logo-96.webp" alt="" width="38" height="38" loading="lazy" /><span class="logo-text"><span>Nash</span> Digitech</span></a>
+            <a href="#home" class="logo"><img src="logo-96.webp" alt="" width="38" height="38" loading="lazy" /><span class="logo-text"><span>Nash</span> Digitech Solutions</span></a>
             <p>From code to cognition: websites, apps, business systems and AI built in Victoria Falls, Zimbabwe for businesses everywhere.</p>
             <div class="social-row">
               <a href="https://www.facebook.com/share/195SwG8c2m/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
@@ -841,7 +841,7 @@
           </div>
         </div>
         <div class="footer-bottom">
-          <p style="margin: 0">&copy; <span data-year>2026</span> Nash Digitech Solutions. All rights reserved.</p>
+          <p>&copy; <span data-year>2026</span> Nash Digitech Solutions. All rights reserved.</p>
           <nav aria-label="Legal">
             <a href="privacy.html">Privacy Policy</a>
             <a href="terms.html">Terms of Service</a>
@@ -852,6 +852,6 @@
       </div>
     </footer>
 
-    <script type="module" src="script.js"></script>
+    <script type="module" src="script.js?v=32d29a74"></script>
   </body>
 </html>
