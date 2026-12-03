@@ -15,7 +15,9 @@ require("dotenv").config();
  *   GEMINI_API_KEY  Google Gemini key for the website chat assistant (/api/chat)
  * Optional:
  *   GEMINI_MODEL    defaults to gemini-3-flash-preview
- *   SMTP_HOST       e.g. smtp.zoho.com   (email notifications are off unless SMTP_USER + SMTP_PASS are set)
+ *   RESEND_API_KEY  Resend API key for notification emails (preferred; free tier)
+ *   MAIL_FROM       sender, e.g. "Nash Digitech Website <notifications@yourdomain>" (domain verified in Resend)
+ *   SMTP_HOST       alternative to Resend, e.g. smtppro.zoho.com (needs a paid Zoho plan)
  *   SMTP_PORT       465 (SSL, default) or 587 (STARTTLS)
  *   SMTP_USER       the Zoho mailbox that sends notifications
  *   SMTP_PASS       Zoho app-specific password for that mailbox
@@ -167,19 +169,48 @@ app.get("/api/testimonials/stats", requireDb, async (req, res) => {
   }
 });
 
-// ---------- Email notifications (Zoho SMTP) ----------
+// ---------- Email notifications (Resend API, or SMTP fallback) ----------
+// Resend is used when RESEND_API_KEY is set; otherwise SMTP (e.g. a paid Zoho plan).
+const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
 const SMTP_USER = process.env.SMTP_USER || "";
-const NOTIFY_TO = process.env.NOTIFY_TO || SMTP_USER;
 const SMTP_PORT = Number(process.env.SMTP_PORT || 465);
-const mailer =
-  SMTP_USER && process.env.SMTP_PASS
+const MAIL_FROM = process.env.MAIL_FROM || (SMTP_USER ? `Nash Digitech Website <${SMTP_USER}>` : "");
+const NOTIFY_TO = process.env.NOTIFY_TO || SMTP_USER;
+const smtp =
+  !RESEND_API_KEY && SMTP_USER && process.env.SMTP_PASS
     ? nodemailer.createTransport({
-        host: process.env.SMTP_HOST || "smtp.zoho.com",
+        host: process.env.SMTP_HOST || "smtppro.zoho.com",
         port: SMTP_PORT,
         secure: SMTP_PORT === 465,
         auth: { user: SMTP_USER, pass: process.env.SMTP_PASS },
       })
     : null;
+const mailer = (RESEND_API_KEY && MAIL_FROM && NOTIFY_TO) || smtp ? { via: RESEND_API_KEY ? "Resend" : "SMTP" } : null;
+
+async function sendMail({ subject, text, html, replyTo }) {
+  const to = NOTIFY_TO.split(",").map((s) => s.trim()).filter(Boolean);
+  if (RESEND_API_KEY) {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: MAIL_FROM,
+        to,
+        subject,
+        text,
+        html,
+        ...(replyTo ? { reply_to: `${replyTo.name} <${replyTo.address}>` } : {}),
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(`Resend ${res.status}: ${body.message || res.statusText}`);
+    }
+    return;
+  }
+  await smtp.sendMail({ from: MAIL_FROM, to, subject, text, html, ...(replyTo ? { replyTo } : {}) });
+}
 
 const escHtml = (v) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -216,8 +247,7 @@ function emailLayout(title, rows, bodyText, footer) {
 // Fire-and-forget: a mail failure must never break the visitor's submission.
 function notify(message) {
   if (!mailer) return;
-  mailer
-    .sendMail({ from: `"Nash Digitech Website" <${SMTP_USER}>`, to: NOTIFY_TO, ...message })
+  sendMail(message)
     .then(() => console.log("📧 Notification sent:", message.subject))
     .catch((err) => console.error("📧 Notification failed:", err.message));
 }
@@ -418,19 +448,16 @@ admin.get("/verify", (req, res) => res.json({ success: true }));
 
 // Sends a test notification and reports the SMTP result (admin only).
 admin.post("/notify-test", async (req, res) => {
-  if (!mailer) return bad(res, "Email notifications are not configured (set SMTP_USER and SMTP_PASS).", 503);
+  if (!mailer) return bad(res, "Email notifications are not configured (set RESEND_API_KEY, or SMTP_USER and SMTP_PASS).", 503);
   try {
-    await mailer.verify();
-    await mailer.sendMail({
-      from: `"Nash Digitech Website" <${SMTP_USER}>`,
-      to: NOTIFY_TO,
+    await sendMail({
       subject: "Test notification from your website",
       text: "Email notifications are working. You'll get an email like this for every new enquiry and review.",
       html: emailLayout("Test notification", [["Status", "<strong style=\"color:#0f9d6e\">Working</strong>"]], "", "You'll get an email like this for every new enquiry and review."),
     });
-    res.json({ success: true, message: `Test email sent to ${NOTIFY_TO}` });
+    res.json({ success: true, message: `Test email sent to ${NOTIFY_TO} via ${mailer.via}` });
   } catch (err) {
-    bad(res, "SMTP error: " + err.message, 502);
+    bad(res, `${mailer.via} error: ` + err.message, 502);
   }
 });
 
@@ -519,7 +546,7 @@ async function start() {
   }
   if (!ADMIN_KEY) console.warn("⚠️ ADMIN_KEY not set: admin API disabled");
   if (!genai) console.warn("⚠️ GEMINI_API_KEY not set: /api/chat disabled");
-  console.log(mailer ? `📧 Email notifications on (to ${NOTIFY_TO})` : "📧 Email notifications off (SMTP_USER/SMTP_PASS not set)");
+  console.log(mailer ? `📧 Email notifications on via ${mailer.via} (to ${NOTIFY_TO})` : "📧 Email notifications off (no RESEND_API_KEY or SMTP settings)");
   app.listen(PORT, "0.0.0.0", () => console.log(`🚀 Server running on port ${PORT}`));
 }
 
