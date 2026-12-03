@@ -187,6 +187,14 @@ function initConsent() {
   $("#privacySettings")?.addEventListener("click", show);
 }
 
+function initLostPath() {
+  const out = $("#lostPath");
+  if (!out) return;
+  let p = location.pathname + location.search;
+  try { p = decodeURIComponent(p); } catch {}
+  out.textContent = p.length > 80 ? p.slice(0, 77) + "..." : p;
+}
+
 function initYear() {
   $$("[data-year]").forEach((n) => (n.textContent = new Date().getFullYear()));
 }
@@ -716,6 +724,7 @@ function boot() {
   initReveal();
   initConsent();
   initYear();
+  initLostPath();
   initServiceFilter();
   initEstimator();
   initOpenStatus();
